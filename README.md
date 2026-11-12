@@ -1,4 +1,6 @@
-# invoice-to-cash-agent
+# Remit
+
+Invoice-to-cash resolution agent.
 
 An agent that works out why an invoice is still unpaid, does the fixable work inside existing business software within bounded authority, and verifies the result. Money-moving actions are approved and enforced on the server, never by the model.
 
