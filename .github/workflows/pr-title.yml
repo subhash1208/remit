@@ -1,0 +1,26 @@
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  conventional-title:
+    name: conventional title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the PR title is a Conventional Commit with a scope
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|refactor|test|docs|chore|ci|build|perf)\([a-z0-9][a-z0-9._/-]*\)!?: [^[:space:]].*'
+          if [[ "$PR_TITLE" =~ $pattern ]]; then
+            echo "PR title is a valid Conventional Commit."
+          else
+            echo "::error::PR title must be type(scope): description, with type one of feat, fix, refactor, test, docs, chore, ci, build, perf."
+            exit 1
+          fi

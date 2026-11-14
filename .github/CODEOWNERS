@@ -1,0 +1,17 @@
+# Default owner for everything in the repo.
+*                       @subhash1208
+
+# Everything under .github (workflows, templates, agent config) needs owner review.
+/.github/               @subhash1208
+
+# Governance and agent configuration need an explicit owner review.
+/.github/agents/        @subhash1208
+/.github/hooks/         @subhash1208
+/.github/instructions/  @subhash1208
+/.claude/               @subhash1208
+/.kiro/                 @subhash1208
+/AGENTS.md              @subhash1208
+/CLAUDE.md              @subhash1208
+/.gitleaks.toml         @subhash1208
+/.pre-commit-config.yaml @subhash1208
+/docs/superpowers/specs/ @subhash1208

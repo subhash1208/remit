@@ -1,6 +1,6 @@
 # Remit task runner. Install: https://github.com/casey/just
 #
-# The Python gates (ruff, mypy, pytest) run through uv once pyproject.toml is present.
+# The Python gates (ruff, mypy, pytest) run through uv.
 
 set windows-shell := ["powershell.exe", "-NoLogo", "-Command"]
 
@@ -11,23 +11,34 @@ default:
 check: lint
 
 lint:
-    @if (Test-Path pyproject.toml) { uv run ruff check . ; uv run ruff format --check . } else { echo "no pyproject.toml yet; lint skipped" }
+    uv lock --check
+    uv run ruff check .
+    uv run ruff format --check .
 
-# Type check (mypy). Switch to pyright here if the project chooses it.
+# Type check (mypy).
 typecheck:
-    @if (Test-Path pyproject.toml) { uv run mypy src } else { echo "no pyproject.toml yet; typecheck skipped" }
+    uv run mypy src
 
-# Unit and integration tests (pytest).
+# Unit and property tests (pytest).
 test *args:
-    @if (Test-Path pyproject.toml) { uv run pytest {{args}} } else { echo "no pyproject.toml yet; tests skipped" }
+    uv run pytest -q --color=no {{args}}
+
+# Everything CI runs, locally.
+ci: check typecheck test audit
 
 # Format in place.
 fmt:
-    @if (Test-Path pyproject.toml) { uv run ruff format . ; uv run ruff check --fix . } else { echo "no pyproject.toml yet; fmt skipped" }
+    uv run ruff format .
+    uv run ruff check --fix .
 
-# Dependency vulnerability audit.
+# Dependency vulnerability audit of the locked dependencies (pip-audit, pinned by hand, run via uvx; see CONTRIBUTING.md).
 audit:
-    @if (Test-Path pyproject.toml) { uv run pip-audit } else { echo "no pyproject.toml yet; audit skipped" }
+    uv export --frozen --no-hashes --no-emit-project -o .venv/requirements-audit.txt
+    uvx pip-audit==2.10.1 -r .venv/requirements-audit.txt
+
+# Install the git hooks (pre-commit, commit-msg, pre-push).
+hooks:
+    uv run pre-commit install
 
 # Secret scan of the working tree (same config as pre-commit).
 secrets:
