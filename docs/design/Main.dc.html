@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seller's bill room</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;600;700&family=Mukta:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#A61E2D}a:hover{color:#7C1420}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #F2B705;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: stretch; background: #FFFFFF; color: #241A1C; font-family: Mukta, system-ui, sans-serif; font-size: 16px; line-height: 1.45">
+
+<nav aria-label="Your bills" style="flex: 1 1 270px; max-width: 100%; box-sizing: border-box; padding: 24px 16px; background: #A61E2D; color: #FFFFFF; display: flex; flex-direction: column; gap: 20px">
+<div style="padding: 0 8px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-family: 'Anek Latin', sans-serif; font-weight: 700; font-size: 30px; line-height: 1.1">Remit</div>
+<div style="font-size: 15px">Kiran Traders</div>
+</div>
+<div style="padding: 0 8px">
+<div style="font-size: 15px">Stuck right now</div>
+<div style="font-family: 'Anek Latin', sans-serif; font-weight: 600; font-size: 34px; line-height: 1.15">{{stuck}}</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{bills}}" as="b" hint-placeholder-count="4">
+<div style="padding: 12px; border-radius: 8px; background: {{b.bg}}; color: {{b.ink}}; display: flex; flex-direction: column; gap: 2px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-weight: 600"><span>{{b.who}}</span><span>{{b.left}}</span></div>
+<div style="font-size: 14px">{{b.why}}</div>
+</div>
+</sc-for>
+</div>
+</nav>
+
+<main style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column">
+<header style="padding: 24px 28px 20px; display: flex; flex-direction: column; gap: 14px; border-bottom: 1px solid #E8DADB">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 20px">
+<h1 style="margin: 0; font-family: 'Anek Latin', sans-serif; font-weight: 600; font-size: 30px; line-height: 1.15">Anand Stores, bill 101</h1>
+<div style="font-size: 16px; font-weight: 500">{{status}}</div>
+</div>
+<div role="img" aria-label="Bill of 48,000 rupees: 30,000 already paid, 3,000 for a damaged box, 15,000 left" style="display: flex; gap: 3px; height: 38px">
+<div style="flex: 30 1 0; background: #2B3A8C; border-radius: 6px 0 0 6px"></div>
+<div style="flex: 3 1 0; background: {{creditFill}}; box-sizing: border-box; border: 2px solid #C98F00"></div>
+<div style="flex: 15 1 0; background: {{leftFill}}; box-sizing: border-box; border: 2px solid {{leftEdge}}; border-radius: 0 6px 6px 0"></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; font-size: 15px">
+<div><div style="font-weight: 600; font-size: 19px; color: #2B3A8C">₹30,000</div><div>Paid 3 December</div></div>
+<div><div style="font-weight: 600; font-size: 19px; color: #7A5600">₹3,000</div><div>{{creditText}}</div></div>
+<div style="text-align: right"><div style="font-weight: 600; font-size: 19px; color: {{leftInk}}">₹15,000</div><div>{{leftText}}</div></div>
+</div>
+</header>
+
+<section aria-label="Conversation" tabindex="0" style="flex: 0 1 auto; max-height: 520px; overflow-y: auto; display: flex; flex-direction: column-reverse">
+<div style="padding: 22px 28px; display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{msgs}}" as="m" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; gap: 3px; align-self: {{m.side}}; max-width: 78%">
+<div style="font-size: 14px; color: #5E4A4D; text-align: {{m.align}}">{{m.who}}</div>
+<div style="padding: 10px 14px; border-radius: {{m.shape}}; background: {{m.bg}}; color: {{m.ink}}">{{m.text}}</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section aria-label="Next step" style="margin-top: auto; padding: 12px 28px 24px; display: flex; flex-direction: column; gap: 12px">
+<sc-if value="{{s0}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 16px 18px; background: #FFE9A8; border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+<div style="flex: 1 1 260px"><div style="font-weight: 600; font-size: 18px">Take ₹3,000 off for the damaged box?</div><div>Anand Stores will then owe ₹15,000. Nothing changes until you approve.</div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button onClick="{{reject}}" style="min-height: 46px; padding: 0 18px; border-radius: 8px; border: 2px solid #241A1C; background: transparent; color: #241A1C; font-weight: 600">Not yet</button>
+<button onClick="{{approve}}" style="min-height: 46px; padding: 0 20px; border-radius: 8px; border: 0; background: #A61E2D; color: #FFFFFF; font-weight: 600">Approve ₹3,000 off</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{s1}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 16px 18px; background: #E8EBFA; border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+<div style="flex: 1 1 260px"><div style="font-weight: 600; font-size: 18px">Both sides agreed on ₹15,000</div><div>Anand Stores has the payment link.</div></div>
+<button onClick="{{pay}}" style="min-height: 46px; padding: 0 20px; border-radius: 8px; border: 0; background: #2B3A8C; color: #FFFFFF; font-weight: 600">Demo: buyer pays</button>
+</div>
+</sc-if>
+<sc-if value="{{s2}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 16px 18px; background: #A61E2D; color: #FFFFFF; border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+<div style="flex: 1 1 260px"><div style="font-weight: 600; font-size: 18px">₹15,000 received. One last approval.</div><div>Record it in your accounts and close bill 101.</div></div>
+<button onClick="{{close}}" style="min-height: 46px; padding: 0 20px; border-radius: 8px; border: 0; background: #FFFFFF; color: #A61E2D; font-weight: 600">Record and close</button>
+</div>
+</sc-if>
+<sc-if value="{{s3}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 16px 18px; border: 2px solid #2B3A8C; border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+<div style="flex: 1 1 260px"><div style="font-weight: 600; font-size: 18px">Bill 101 is settled</div><div>Both companies' accounts now match.</div></div>
+<button onClick="{{again}}" style="min-height: 46px; padding: 0 18px; border-radius: 8px; border: 2px solid #2B3A8C; background: transparent; color: #2B3A8C; font-weight: 600">Start again</button>
+</div>
+</sc-if>
+<div style="display: flex; gap: 10px">
+<input aria-label="Message Meera and both agents" placeholder="Message Meera and both agents" value="{{draft}}" onChange="{{type}}" onKeyDown="{{key}}" style="flex: 1; min-width: 0; box-sizing: border-box; min-height: 48px; padding: 0 16px; border-radius: 8px; border: 1px solid #A58E91; font: inherit; color: #241A1C; background: #FFFFFF">
+<button onClick="{{send}}" style="min-height: 48px; padding: 0 20px; border-radius: 8px; border: 2px solid #A61E2D; background: #FFFFFF; color: #A61E2D; font-weight: 600">Send</button>
+</div>
+</section>
+</main>
+
+<aside aria-label="Private chat with your agent" style="flex: 1 1 280px; box-sizing: border-box; padding: 24px 20px; background: #FBEFF0; display: flex; flex-direction: column; gap: 16px">
+<div>
+<h2 style="margin: 0; font-family: 'Anek Latin', sans-serif; font-weight: 600; font-size: 22px; line-height: 1.2">Only you and your agent</h2>
+<div style="font-size: 15px; color: #5E4A4D">Anand Stores can't see this.</div>
+</div>
+<div style="align-self: flex-end; max-width: 90%; padding: 10px 14px; border-radius: 14px 14px 2px 14px; background: #A61E2D; color: #FFFFFF">If the box really was damaged, take it off. Don't go below ₹14,000.</div>
+<div style="max-width: 90%; padding: 10px 14px; border-radius: 14px 14px 14px 2px; background: #FFFFFF">Understood. I checked the photo and the delivery note. They match, so ₹15,000 is fair.</div>
+<sc-if value="{{held}}" hint-placeholder-val="{{ false }}">
+<div style="max-width: 90%; padding: 10px 14px; border-radius: 14px 14px 14px 2px; background: #FFFFFF">Okay, I'll wait. Nothing has been sent or changed.</div>
+</sc-if>
+<div style="margin-top: auto; padding-top: 16px; border-top: 1px solid #DDBFC2; display: flex; flex-direction: column; gap: 8px">
+<div style="font-weight: 600">Your agent's limits</div>
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 15px"><span>Lowest amount for this bill</span><span style="font-weight: 600">₹14,000</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 15px"><span>Payment link without asking</span><span style="font-weight: 600">₹50,000</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 15px"><span>Money taken off a bill</span><span style="font-weight: 600">Always ask</span></div>
+</div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { step: 0, held: false, draft: '', sent: [] }; }
+  renderVals() {
+    const n = this.state.step;
+    const us = (who, text) => ({ who, text, side: 'flex-end', align: 'right', bg: '#A61E2D', ink: '#FFFFFF', shape: '14px 14px 2px 14px' });
+    const them = (who, text) => ({ who, text, side: 'flex-start', align: 'left', bg: '#E8EBFA', ink: '#1C2560', shape: '14px 14px 14px 2px' });
+    const msgs = [
+      us('Your agent', 'Bill 101 shows ₹48,000 unpaid. What is holding it up?'),
+      them("Anand Stores' agent", 'We paid ₹30,000 on 3 December. Here is the bank reference.'),
+      us('Your agent', 'Found it, thank you. That leaves ₹18,000.'),
+      them('Meera, Anand Stores', 'Hi Kiran, one box arrived damaged. I have added a photo.'),
+      us('Kiran', 'Sorry about that, Meera. Let me check.'),
+      us('Your agent', 'That box cost ₹3,000. I have asked Kiran to approve taking it off.')
+    ];
+    if (n >= 1) msgs.push(us('Kiran', 'Approved ₹3,000 off.'), them('Meera, Anand Stores', 'Approved. We will pay ₹15,000.'));
+    if (n >= 2) msgs.push(them("Anand Stores' agent", 'Paid ₹15,000 through Razorpay.'));
+    this.state.sent.forEach((t) => msgs.push(us('Kiran', t)));
+    const go = (step) => () => this.setState(step === 0 ? { step, held: false, draft: '', sent: [] } : { step, held: false });
+    const send = () => { const t = this.state.draft.trim(); if (t) this.setState({ draft: '', sent: [...this.state.sent, t] }); };
+    return {
+      draft: this.state.draft, type: (e) => this.setState({ draft: e.target.value }), send, key: (e) => { if (e.key === 'Enter') send(); },
+      msgs, s0: n === 0, s1: n === 1, s2: n === 2, s3: n === 3, held: this.state.held,
+      approve: go(1), pay: go(2), close: go(3), again: go(0), reject: () => this.setState({ held: true }),
+      status: ['Waiting for you', 'Waiting for payment', 'Waiting for you', 'Settled'][n],
+      stuck: n >= 2 ? '₹86,500' : n === 1 ? '₹1,01,500' : '₹1,04,500',
+      creditFill: n >= 1 ? '#F2B705' : '#FFFFFF',
+      creditText: n >= 1 ? 'Taken off, damaged box' : 'Damaged box, not agreed yet',
+      leftFill: n >= 2 ? '#2B3A8C' : '#FFFFFF',
+      leftEdge: n >= 2 ? '#2B3A8C' : '#A61E2D',
+      leftInk: n >= 2 ? '#2B3A8C' : '#A61E2D',
+      leftText: n >= 2 ? 'Paid today' : 'Left to pay',
+      bills: [
+        { who: 'Anand Stores', left: n >= 2 ? 'Paid' : n === 1 ? '₹15,000' : '₹18,000', why: ['Your approval needed', 'Waiting for payment', 'Your approval needed', 'Settled'][n], bg: '#FFFFFF', ink: '#241A1C' },
+        { who: 'Patel Foods', left: '₹42,000', why: 'Agents are checking the delivery', bg: '#8C1825', ink: '#FFFFFF' },
+        { who: 'City Mart', left: '₹32,500', why: 'Needs the tax certificate', bg: '#8C1825', ink: '#FFFFFF' },
+        { who: 'Joshi & Sons', left: '₹12,000', why: 'Promised for Friday', bg: '#8C1825', ink: '#FFFFFF' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

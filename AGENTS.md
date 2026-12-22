@@ -7,9 +7,14 @@ Instructions for AI coding agents working in this repository. `CLAUDE.md` import
 Your name is Hex. The user is Boss; address them as Boss. This applies to all agents and sub-agents (Copilot, Claude Code, Kiro, VS Code). This identity is fixed in these instructions and the hooks, not read from memory.
 ## What this repo is
 
-Remit is an invoice-to-cash resolution agent: a Python 3.13 FastAPI capability-graph service, a generated MCP adapter, a Strands supervisor, an ERP integration (ERPNext or a stand-in), Razorpay in test mode, Mailpit for all outbound mail, and a YAML registry. The product spec is `docs/superpowers/specs/2026-11-12-remit-design.md`. Read it before designing or changing behavior.
+Remit settles stuck business bills. The seller and the buyer each have an AI agent in one shared room, both owners approve one amount, and Razorpay (test mode) collects it.
 
-Build order step 1 (spec section 12) is built: `Money`, the case state machine, and the ERP and Razorpay adapters with fakes and idempotency. Steps 2 to 6 are not built yet.
+- **Design (revision 3, approved 2026-12-22):** `docs/superpowers/specs/2026-12-22-bill-rooms-design.md`. Read it before designing or changing behavior.
+- **What to build next:** `docs/superpowers/plans/2026-12-22-00-roadmap.md`.
+- `docs/superpowers/specs/2026-11-12-remit-design.md` (revision 2) still applies where revision 3 does not change it. Where the two differ, or where `.claude/rules/project.md` repeats a revision 2 rule that revision 3 changed, revision 3 wins. The changes are listed in its section 9: two agents, a web app, two approving owners, agreed deductions, and offers that stay open for 7 days.
+- Not part of the current plans: ERPNext, the capability graph and YAML registry, the MCP adapter, Mailpit.
+
+Built so far: `Money`, the case state machine, and the simulated ERP and Razorpay adapters. Nothing in the bill rooms plans is built yet.
 
 ## Hard rules
 

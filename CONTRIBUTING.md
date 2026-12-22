@@ -4,9 +4,13 @@ Thanks for helping. Read `AGENTS.md` first; it holds the hard rules (integer pai
 
 ## Branching
 
-- `main` is the default branch and is protected. Never push to it directly.
-- Create a short-lived branch per change, named `type/short-topic`, for example `feat/invoice-match` or `fix/paise-rounding`.
-- Branches are created only when the user asks for one (see the git-safety rule in `.claude/rules/git-safety.md`).
+Three branches only:
+
+- `feat/bill-rooms`: the one development branch. All work happens here.
+- `develop`: staging. Finished, checked work arrives by pull request from the development branch.
+- `main`: the default branch. It changes only by pull request from `develop`.
+
+Never push to `develop` or `main` directly. Other branches are created only when the user asks for one (see the git-safety rule in `.claude/rules/git-safety.md`).
 
 ## Commit messages
 
