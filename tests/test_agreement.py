@@ -755,3 +755,44 @@ def test_reads_do_not_wait_for_a_writer(deals, path):
         assert kinds(deals) == [EventKind.OFFERED]
 
         writer.execute("ROLLBACK")
+
+
+# Race fix: a bill read before the lock must not replace a deal made on a newer one
+
+
+@pytest.mark.parametrize(
+    "outstanding", [OUTSTANDING, Money(47_000_00)], ids=["same amount", "other amount"]
+)
+def test_older_bill_read_cannot_replace_a_deal(deals, erp, outstanding):
+    agreed = agree(deals)
+    before = deals.history(SELLER)
+    erp.changes = {
+        "modified": NOW - timedelta(microseconds=1),
+        "outstanding_amount": outstanding,
+    }
+
+    with pytest.raises(AlreadyAgreedError):
+        deals.offer(SELLER, PLAIN)
+
+    assert deals.history(SELLER) == before
+    assert deals.current(SELLER) == agreed
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"outstanding_amount": Money(47_000_00)},
+        {"outstanding_amount": Money(47_000_00), "modified": NOW + timedelta(microseconds=1)},
+        {"modified": NOW + timedelta(microseconds=1)},
+    ],
+    ids=["amount, equal time", "amount, later time", "later time only"],
+)
+def test_changed_bill_that_is_not_older_allows_a_new_offer(deals, erp, change):
+    agree(deals)
+    erp.changes = change
+
+    offer = deals.offer(SELLER, PLAIN)
+
+    assert offer.status is OfferStatus.OPEN
+    assert offer.approved_by == frozenset()
+    assert deals.current(BUYER) == offer

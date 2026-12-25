@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from collections.abc import Callable, Iterator, Mapping
-from contextlib import closing, contextmanager
+from collections.abc import Callable, Mapping
+from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
@@ -20,6 +20,7 @@ from remit.errors import (
     require_text,
 )
 from remit.money import Money
+from remit.store import append_only, transaction
 
 OFFER_LIFETIME = timedelta(days=7)
 _MAX_BANK_REFERENCE = 64
@@ -33,11 +34,13 @@ _SCHEMA = (
         side TEXT NOT NULL, role TEXT NOT NULL, actor_id TEXT NOT NULL,
         private INTEGER NOT NULL, offer_id INTEGER, body TEXT NOT NULL
     ) STRICT""",
-    """CREATE TRIGGER IF NOT EXISTS events_no_update BEFORE UPDATE ON events
-        BEGIN SELECT RAISE(ABORT, 'the record cannot be edited'); END""",
-    """CREATE TRIGGER IF NOT EXISTS events_no_delete BEFORE DELETE ON events
-        BEGIN SELECT RAISE(ABORT, 'the record cannot be deleted'); END""",
+    "CREATE INDEX IF NOT EXISTS events_bill ON events (bill_id)",
+    "CREATE INDEX IF NOT EXISTS events_offer ON events (offer_id)",
+    *append_only("events"),
 )
+
+# The one rule for what a side may see on a bill.
+_VISIBLE = "bill_id = ? AND (private = 0 OR side = ?)"
 
 
 class Side(StrEnum):
@@ -90,7 +93,7 @@ class OfferClosedError(Exception):
 
 
 class StaleOfferError(Exception):
-    """The bill changed after the offer was made."""
+    """The bill read and the offer's bill are different versions."""
 
 
 class AlreadyAgreedError(Exception):
@@ -182,9 +185,14 @@ class Agreements:
         with self._transaction() as db:
             newest = _newest_offer(db, member.bill_id)
             if newest is not None:
-                standing = _to_offer(db, newest, now)
-                if standing.status is OfferStatus.AGREED and _matches(newest, bill):
-                    raise AlreadyAgreedError("this bill already has an agreed offer")
+                # `bill` was read before the lock: an older version must not replace an offer.
+                offered_on = datetime.fromisoformat(json.loads(newest["body"])["modified"])
+                older = bill.modified < offered_on
+                if _to_offer(db, newest, now).status is OfferStatus.AGREED:
+                    if older or _matches(newest, bill):
+                        raise AlreadyAgreedError("this bill already has an agreed offer")
+                elif older:
+                    raise StaleOfferError("the bill read is older than the newest offer's")
             if member.role is Role.OWNER or _within_limit(db, member, to_pay):
                 body: dict[str, int | str] = {
                     "amount": to_pay.paise,
@@ -243,7 +251,7 @@ class Agreements:
         """Shared events on the bill plus the member's side's private ones, oldest first."""
         with self._transaction("BEGIN") as db:
             rows = db.execute(
-                "SELECT * FROM events WHERE bill_id = ? AND (private = 0 OR side = ?) ORDER BY seq",
+                f"SELECT * FROM events WHERE {_VISIBLE} ORDER BY seq",
                 (member.bill_id, member.side),
             ).fetchall()
         return tuple(
@@ -260,22 +268,25 @@ class Agreements:
             for row in rows
         )
 
+    def visible_seq(self, member: Member) -> int:
+        """The newest event seq this side may see, or 0."""
+        with self._transaction("BEGIN") as db:
+            row = db.execute(
+                f"SELECT COALESCE(MAX(seq), 0) FROM events WHERE {_VISIBLE}",
+                (member.bill_id, member.side),
+            ).fetchone()
+        return int(row[0])
+
     def _read_bill(self, bill_id: str) -> Invoice:
         # Called before any transaction, so a slow ERP never holds the database lock.
         # shortcut: ignores payments Razorpay captured but the ERP has not recorded,
         # add them when reconciliation exists (build step 5).
         return self._erp.get_invoice(bill_id)
 
-    @contextmanager
-    def _transaction(self, begin: str = "BEGIN IMMEDIATE") -> Iterator[sqlite3.Connection]:
-        # isolation_level=None stops sqlite3 opening its own transactions around our BEGIN.
-        with closing(sqlite3.connect(self._path, timeout=10, isolation_level=None)) as db:
-            db.row_factory = sqlite3.Row
-            # Without this, INSERT OR REPLACE removes a row without firing the delete trigger.
-            db.execute("PRAGMA recursive_triggers = ON")
-            db.execute(begin)
-            yield db
-            db.commit()  # skipped on an exception; close then rolls back
+    def _transaction(
+        self, begin: str = "BEGIN IMMEDIATE"
+    ) -> AbstractContextManager[sqlite3.Connection]:
+        return transaction(self._path, begin)
 
 
 def _require_owner(member: Member, action: str) -> None:
