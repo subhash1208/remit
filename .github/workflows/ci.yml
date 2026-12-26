@@ -74,9 +74,16 @@ jobs:
       - run: uv run pytest -q --color=no
 
   browser:
-    name: browser tests
+    name: browser tests (${{ matrix.browser }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      # Naming a browser makes tests/browser/conftest.py fail instead of skip when it is missing.
+      REMIT_BROWSER: ${{ matrix.browser }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -87,11 +94,8 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           enable-cache: true
       - run: uv sync --frozen
-      - run: uv run playwright install --with-deps --no-shell chromium
-      # With the path set, tests/browser/conftest.py fails instead of skipping when the browser is missing.
-      - run: |
-          path=$(uv run python -c 'from playwright.sync_api import sync_playwright; p = sync_playwright().start(); print(p.chromium.executable_path); p.stop()')
-          echo "REMIT_CHROMIUM=$path" >> "$GITHUB_ENV"
+      # --no-shell only affects Chromium; the other browsers ignore it.
+      - run: uv run playwright install --with-deps --no-shell ${{ matrix.browser }}
       - run: uv run pytest tests/browser -q --color=no
 
   secrets:

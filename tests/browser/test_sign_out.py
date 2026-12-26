@@ -1,12 +1,12 @@
 """After signing out nothing private is left on the device's screen, the Back button included."""
 
-from contextlib import suppress
+import warnings
 
 import pytest
 from demo_stage import SELLER_101
 from playwright.sync_api import Error, expect
 
-from browser.stage import Hold, held, words
+from browser.stage import PHONE, RESTORED, Hold, came_back, engine, held, words
 
 NOTE = "MEERA-PRIVATE-NOTE"
 _PRIVATE = (NOTE, "UTR-DEMO-0001", "15,000", "Anand Stores", "join#")
@@ -16,7 +16,9 @@ _PRIVATE = (NOTE, "UTR-DEMO-0001", "15,000", "Anand Stores", "join#")
 def signed_out(stage):
     """Meera pays, so that an earlier page of the app is behind her, then signs out."""
     stage.step_until(lambda: stage.offer() is not None)
-    page = stage.join("meera")
+    page = stage.page(**PHONE)
+    page.add_init_script(RESTORED)
+    stage.join("meera", page=page)
     stage.demo.services.agreements.approve(SELLER_101, stage.offer().id)
     page.locator('[data-focus="approve"]').click()
     stage.step_until(lambda: stage.demo.razorpay.link_count == 1)
@@ -44,6 +46,7 @@ def test_signed_out_page_holds_nothing_private_and_back_brings_nothing_back(sign
     assert_nothing_private(signed_out)
 
     signed_out.go_back(wait_until="commit")
+    came_back(signed_out)
 
     expect(signed_out.locator("h1")).to_have_text(words("en", "w_new_link_title"))
     assert "join" not in signed_out.url
@@ -126,7 +129,14 @@ def test_back_after_sign_out_without_a_connection_shows_nothing_private(signed_o
     signed_out.context.set_offline(True)
 
     # A browser that cannot show the earlier page at all has nothing to leak.
-    with suppress(Error):
+    try:
         signed_out.go_back(wait_until="commit")
+    except Error:
+        warnings.warn(
+            f"{engine(signed_out)}: Back without a connection showed no earlier page at all",
+            stacklevel=1,
+        )
+    else:
+        came_back(signed_out)
 
     expect(signed_out.get_by_text(NOTE)).to_have_count(0, timeout=3000)

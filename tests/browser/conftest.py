@@ -1,35 +1,57 @@
-"""One Chromium for the browser tests and a fresh demo world for each test that wants one."""
+"""One browser for the browser tests and a fresh demo world for each test that wants one.
+
+REMIT_BROWSER picks chromium (the default), firefox or webkit. Naming one makes a missing browser
+fail; unnamed, a machine without Chromium skips these tests.
+"""
 
 import os
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import Error, sync_playwright
+from playwright.sync_api import sync_playwright
 
 from browser.stage import Stage
 from remit import api
 
 _PREINSTALLED = Path("/opt/pw-browsers/chromium")
+_NAMED = os.environ.get("REMIT_BROWSER")
+_BROWSER = _NAMED or "chromium"
+if _BROWSER not in ("chromium", "firefox", "webkit"):
+    raise pytest.UsageError(f"REMIT_BROWSER must be chromium, firefox or webkit, not {_BROWSER!r}")
+
+
+# In the failure report, not the header: -q, as CI runs it, prints no header.
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_makereport():
+    report = yield
+    report.sections.append(("browser", f"ran in {_BROWSER}"))
+    return report
+
+
+def _launch(playwright):
+    if _BROWSER != "chromium":
+        return getattr(playwright, _BROWSER).launch()
+    path = os.environ.get("REMIT_CHROMIUM") or (
+        str(_PREINSTALLED) if _PREINSTALLED.exists() else None
+    )
+    if path is None:
+        # Full Chromium: left to itself, Playwright launches the headless shell.
+        path = playwright.chromium.executable_path
+        if not _NAMED and not Path(path).exists():
+            pytest.skip("no Chromium: set REMIT_CHROMIUM or install Playwright's browser")
+    # Playwright turns the back/forward cache off; phones have it, so Back must too.
+    return playwright.chromium.launch(
+        executable_path=path, ignore_default_args=["--disable-back-forward-cache"]
+    )
 
 
 # Package scope: Playwright's sync API keeps an event loop, which must end with these tests.
 @pytest.fixture(scope="package")
-def chromium():
-    path = os.environ.get("REMIT_CHROMIUM") or (
-        str(_PREINSTALLED) if _PREINSTALLED.exists() else None
-    )
+def browser():
     with sync_playwright() as playwright:
-        try:
-            # Playwright turns the back/forward cache off; phones have it, so Back must too.
-            browser = playwright.chromium.launch(
-                executable_path=path, ignore_default_args=["--disable-back-forward-cache"]
-            )
-        except Error as exc:
-            if path is None and "Executable doesn't exist" in str(exc):
-                pytest.skip("no Chromium: set REMIT_CHROMIUM or install Playwright's browser")
-            raise
-        yield browser
-        browser.close()
+        launched = _launch(playwright)
+        yield launched
+        launched.close()
 
 
 @pytest.fixture(scope="package", autouse=True)
@@ -41,7 +63,7 @@ def quick_stream():
 
 
 @pytest.fixture
-def stage(chromium, tmp_path):
-    world = Stage(chromium, tmp_path)
+def stage(browser, tmp_path):
+    world = Stage(browser, tmp_path)
     yield world
     world.close()

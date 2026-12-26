@@ -3,7 +3,7 @@
 from demo_stage import SELLER_101
 from playwright.sync_api import expect
 
-from browser.stage import LAPTOP, words
+from browser.stage import LAPTOP, tab_key, words
 from remit.agreement import Side
 from remit.rooms import Channel
 
@@ -17,7 +17,7 @@ def tab_to(page, selector, most=40):
         if target.evaluate(_FOCUSED):
             assert target.evaluate("(n) => getComputedStyle(n).outlineStyle") != "none"
             return
-        page.keyboard.press("Tab")
+        page.keyboard.press(tab_key(page))
     raise AssertionError(f"Tab never reached {selector}")
 
 

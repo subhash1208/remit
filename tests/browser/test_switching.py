@@ -2,7 +2,7 @@
 
 from playwright.sync_api import expect
 
-from browser.stage import LAPTOP, Hold, words
+from browser.stage import LAPTOP, Hold, tab_key, words
 
 ROOM = '[data-focus="say-room"]'
 MINE = '[data-focus="say-private"]'
@@ -62,7 +62,7 @@ def test_nothing_reaches_the_bill_left_behind_while_the_next_one_loads(stage):
     page.keyboard.press("Enter")
     reached = set()
     for _ in range(25):
-        page.keyboard.press("Tab")
+        page.keyboard.press(tab_key(page))
         reached.add(page.evaluate(_FOCUS))
     assert "102" in reached  # Tab does still walk the list
     assert not reached & {"say-room", "say-private", "limit", "approve", "reject", "leave"}

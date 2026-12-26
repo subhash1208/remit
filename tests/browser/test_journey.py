@@ -112,8 +112,8 @@ def erps(demo):
 
 
 @pytest.fixture(scope="module", params=["en", "hi", "te"])
-def journey(request, chromium, tmp_path_factory):
-    stage = Stage(chromium, tmp_path_factory.mktemp(f"journey-{request.param}"))
+def journey(request, browser, tmp_path_factory):
+    stage = Stage(browser, tmp_path_factory.mktemp(f"journey-{request.param}"))
     try:
         yield settle_bill(stage, request.param)
     finally:

@@ -16,8 +16,8 @@ _BROKEN = {
 
 
 @pytest.fixture(scope="module")
-def page(chromium):
-    context = chromium.new_context(viewport={"width": 360, "height": 740})
+def page(browser):
+    context = browser.new_context(viewport={"width": 360, "height": 740})
     yield context.new_page()
     context.close()
 

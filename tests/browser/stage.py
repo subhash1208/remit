@@ -3,7 +3,9 @@
 import json
 import os
 import socket
+import sys
 import threading
+import warnings
 from datetime import datetime
 from pathlib import Path
 
@@ -25,6 +27,33 @@ _CSP = (
     "addEventListener('securitypolicyviolation', (e) =>"
     " console.error(`CSP ${e.violatedDirective} ${e.blockedURI}`))"
 )
+# Gone on leaving, so that a value seen after Back is the one from coming back.
+RESTORED = (
+    "addEventListener('pageshow', (e) => { window.restored = e.persisted; });"
+    " addEventListener('pagehide', () => { delete window.restored; });"
+)
+
+
+def engine(page):
+    return page.context.browser.browser_type.name
+
+
+def tab_key(page):
+    """The key that walks links and buttons: Safari's engine on a Mac keeps Tab for fields."""
+    return "Alt+Tab" if sys.platform == "darwin" and engine(page) == "webkit" else "Tab"
+
+
+def came_back(page):
+    """Whether Back restored this page from the back/forward cache; warns when it did not."""
+    page.wait_for_function("window.restored !== undefined")
+    restored = page.evaluate("window.restored")
+    if not restored:
+        warnings.warn(
+            f"{engine(page)}: Back loaded the page afresh, so no restore from the back/forward"
+            " cache was tested",
+            stacklevel=2,
+        )
+    return restored
 
 
 def words(lang, key, **values):
@@ -81,6 +110,8 @@ class Stage:
 
     def page(self, **options):
         """A new browser context with one page, watched for errors and outside requests."""
+        if self.browser.browser_type.name == "firefox":
+            options.pop("is_mobile", None)  # Firefox has no such option: size and touch remain
         context = self.browser.new_context(device_scale_factor=2 if self.pictures else 1, **options)
         context.set_default_timeout(8000)
         context.add_init_script(_CSP)

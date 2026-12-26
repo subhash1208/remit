@@ -39,7 +39,9 @@
   // Text for screen readers only: hidden on purpose, so it is not cut off.
   const unseen = (n) => {
     const box = n.closest('.said');
-    return box !== null && getComputedStyle(box).clipPath === 'inset(50%)' && box.offsetWidth <= 1;
+    // Each browser may write the one inset with one to four values.
+    return box !== null && /^inset\(50%( 50%)*\)$/.test(getComputedStyle(box).clipPath)
+      && box.offsetWidth <= 1;
   };
 
   const texts = [];
