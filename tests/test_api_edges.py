@@ -179,7 +179,7 @@ def test_quiet_stream_sends_only_comment_lines(world, monkeypatch):
 
 
 @pytest.mark.parametrize("method", ["GET", "POST", "DELETE"])
-@pytest.mark.parametrize("path", ["/", "/nope", "/api/nope", f"/api/bills/{BILL}/nope"])
+@pytest.mark.parametrize("path", ["/nope", "/api/nope", f"/api/bills/{BILL}/nope"])
 def test_unknown_route_is_not_found(seller, method, path):
     assert_error(seller.request(method, path), 404, "not_found")
 
@@ -193,6 +193,10 @@ def test_unknown_route_is_not_found(seller, method, path):
         ("PATCH", LIMIT),
         ("GET", MESSAGES),
         ("PUT", STREAM),
+        ("GET", f"/api/bills/{BILL}/close"),
+        ("POST", "/"),
+        ("DELETE", "/join"),
+        ("POST", "/web/app.js"),
     ],
 )
 def test_wrong_method_is_not_allowed(seller, method, path):

@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 import pytest
 from conftest import NOW, REMAINDER, Clock, NoUtcOffset, make_invoice, race
 
-from remit.erp import DocStatus, PaymentEntry, Principal, StandInErp
+from remit.erp import DocStatus, EntryKind, PaymentEntry, Principal, StandInErp
 from remit.errors import (
     Fault,
     InvalidRequestError,
@@ -705,3 +705,116 @@ def test_snapshot_lists_only_live_entries_of_that_invoice(erp):
 def test_snapshot_rejects_unknown_or_blank_invoice(erp, bad, match):
     with pytest.raises(InvalidRequestError, match=match):
         erp.invoice_snapshot(bad)
+
+
+def credit(
+    erp,
+    *,
+    principal=Principal.AGENT_POSTER,
+    invoice_id="SINV-0001",
+    amount=PRIOR_PAYMENT,
+    reference_no="CREDIT-A",
+):
+    return erp.record_credit(
+        principal, invoice_id=invoice_id, amount=amount, reference_no=reference_no
+    )
+
+
+def test_credit_reduces_outstanding_and_is_kept_as_a_credit(clock, erp):
+    clock.now = NOW + timedelta(minutes=5)
+
+    entry = credit(erp)
+
+    assert (entry.kind, entry.amount, entry.docstatus) == (EntryKind.CREDIT, PRIOR_PAYMENT, 1)
+    assert erp.list_payment_entries("CREDIT-A") == [entry]
+    invoice = erp.get_invoice("SINV-0001")
+    assert (invoice.outstanding_amount, invoice.modified) == (REMAINDER, clock.now)
+
+
+def test_recorded_payment_is_kept_as_a_payment(erp):
+    assert pay(erp).kind is EntryKind.PAYMENT
+
+
+def test_timeout_after_credit_then_retry_posts_once(erp):
+    erp.inject_fault("record_credit", Fault.TIMEOUT_AFTER_APPLY)
+
+    with pytest.raises(UpstreamTimeoutError):
+        credit(erp)
+
+    assert credit(erp) == erp.list_payment_entries("CREDIT-A")[0]
+    assert erp.get_invoice("SINV-0001").outstanding_amount == REMAINDER
+
+
+def test_failure_before_credit_posts_nothing_and_leaves_payments_unfaulted(erp):
+    erp.inject_fault("record_credit", Fault.FAIL_BEFORE_APPLY)
+    pay_second_invoice(erp)
+
+    with pytest.raises(UpstreamError) as failed:
+        credit(erp)
+
+    assert failed.value.retryable is True
+    assert erp.list_payment_entries("CREDIT-A") == []
+    assert erp.get_invoice("SINV-0001").outstanding_amount == INVOICE_TOTAL
+
+
+@pytest.mark.parametrize(
+    ("bad", "error"),
+    [
+        ({"principal": Principal.AGENT_READER}, PermissionDeniedError),
+        ({"principal": "agent_poster"}, PermissionDeniedError),
+        ({"amount": Money(0)}, InvalidRequestError),
+        ({"amount": Money(4_800_001)}, InvalidRequestError),
+        ({"amount": 100}, InvalidRequestError),
+        ({"invoice_id": "SINV-9999"}, InvalidRequestError),
+        ({"invoice_id": " "}, InvalidRequestError),
+        ({"reference_no": ""}, InvalidRequestError),
+    ],
+)
+def test_bad_credit_is_refused_and_writes_nothing(erp, bad, error):
+    with pytest.raises(error):
+        credit(erp, **bad)
+
+    assert erp.get_invoice("SINV-0001").outstanding_amount == INVOICE_TOTAL
+    assert credit(erp).name == "PE-0001"
+
+
+@pytest.mark.parametrize("docstatus", [0, 2])
+def test_credit_on_an_invoice_that_is_not_submitted_is_rejected(docstatus):
+    erp = StandInErp(
+        clock=Clock(NOW), invoices=[make_invoice("SINV-0001", INVOICE_TOTAL, docstatus)]
+    )
+
+    with pytest.raises(InvalidRequestError, match="not submitted"):
+        credit(erp)
+
+    assert erp.list_payment_entries("CREDIT-A") == []
+
+
+@pytest.mark.parametrize(("first", "second"), [(pay, credit), (credit, pay)])
+def test_reference_no_cannot_be_shared_by_a_payment_and_a_credit(erp, first, second):
+    first(erp, reference_no="ref-1")
+
+    with pytest.raises(InvalidRequestError):
+        second(erp, reference_no="ref-1")
+
+    assert len(erp.list_payment_entries("ref-1")) == 1
+    assert erp.get_invoice("SINV-0001").outstanding_amount == REMAINDER
+
+
+def test_cancelling_a_credit_restores_outstanding(erp):
+    entry = credit(erp)
+
+    cancelled = erp.cancel_payment_entry(Principal.AGENT_POSTER, entry.name)
+
+    assert (cancelled.kind, cancelled.docstatus) == (EntryKind.CREDIT, 2)
+    assert erp.get_invoice("SINV-0001").outstanding_amount == INVOICE_TOTAL
+
+
+def test_racing_record_credit_with_one_reference_posts_one_entry(clock, fast_thread_switching):
+    for _ in range(50):
+        erp = make_erp(clock)
+
+        results = race(8, lambda _, erp=erp: credit(erp))
+
+        assert len({r.name for r in results}) == 1
+        assert erp.get_invoice("SINV-0001").outstanding_amount == REMAINDER

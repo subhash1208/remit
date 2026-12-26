@@ -69,7 +69,16 @@ def test_join_then_read_my_bills(world, seller):
         "language": "en",
     }
     assert seller.get("/api/bills").json() == [
-        {"bill_id": BILL, "other_company": BUYER_CO, "offer": None, "waiting_for": "agents"}
+        {
+            "bill_id": BILL,
+            "other_company": BUYER_CO,
+            "offer": None,
+            "waiting_for": "agents",
+            "state": "OPEN",
+            "outstanding_paise": 48_000_00,
+            "left_paise": 48_000_00,
+            "reason": None,
+        }
     ]
 
 
@@ -223,9 +232,20 @@ def test_snapshot_has_exactly_the_agreed_fields(world, seller):
             "approved_by": [],
         },
         "limit_paise": None,
-        "room": [{"side": "seller", "role": "owner", "author_id": "kiran", "text": "<b>పెట్టె</b>"}],
+        "room": [
+            {
+                "side": "seller",
+                "role": "owner",
+                "author_id": "kiran",
+                "author": "Kiran Test",
+                "text": "<b>పెట్టె</b>",
+            }
+        ],
         "private": [],
         "waiting_for": "you",
+        "settlement": {"state": "OPEN", "pay_url": None, "paid_paise": 0},
+        "outstanding_paise": 48_000_00,
+        "left_paise": 48_000_00,
     }
 
 
@@ -377,7 +397,7 @@ def test_waiting_for_follows_who_still_has_to_approve(world, seller, buyer):
     decide(seller, offer.id)
     assert waiting() == ["other", "you"]
     decide(buyer, offer.id)
-    assert waiting() == ["agents", "agents"]
+    assert waiting() == ["nobody", "nobody"]
 
 
 def test_waiting_for_takes_the_side_from_each_bill(world, seller, buyer, monkeypatch):

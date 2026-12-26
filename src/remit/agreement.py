@@ -242,10 +242,17 @@ class Agreements:
 
     def current(self, member: Member) -> Offer | None:
         """The bill's newest offer, whatever its status."""
-        now = read_clock(self._clock)
+        return self._newest(member.bill_id)
+
+    def agreed(self, bill_id: str) -> Offer | None:
+        """The current offer if both owners approved it; for settlement only."""
+        offer = self._newest(bill_id)
+        return offer if offer is not None and offer.status is OfferStatus.AGREED else None
+
+    def matches(self, offer_id: int, invoice: Invoice) -> bool:
+        """Whether the bill is still as it was when that offer on it was made."""
         with self._transaction("BEGIN") as db:
-            row = _newest_offer(db, member.bill_id)
-            return None if row is None else _to_offer(db, row, now)
+            return _matches(_offer_row(db, invoice.id, offer_id), invoice)
 
     def history(self, member: Member) -> tuple[Event, ...]:
         """Shared events on the bill plus the member's side's private ones, oldest first."""
@@ -276,6 +283,12 @@ class Agreements:
                 (member.bill_id, member.side),
             ).fetchone()
         return int(row[0])
+
+    def _newest(self, bill_id: str) -> Offer | None:
+        now = read_clock(self._clock)
+        with self._transaction("BEGIN") as db:
+            row = _newest_offer(db, bill_id)
+            return None if row is None else _to_offer(db, row, now)
 
     def _read_bill(self, bill_id: str) -> Invoice:
         # Called before any transaction, so a slow ERP never holds the database lock.

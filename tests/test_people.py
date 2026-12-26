@@ -261,6 +261,17 @@ def test_duplicate_person_is_refused(people, sent):
     assert people.person(join(people, sent)) == KIRAN
 
 
+def test_add_bill_accepts_36_characters_and_refuses_37(people):
+    longest = "B" * 36
+    people.add_bill(BillSides(longest, KIRAN.company, MEERA.company))
+
+    with pytest.raises(InvalidRequestError):
+        people.add_bill(BillSides("B" * 37, KIRAN.company, MEERA.company))
+
+    listed = [sides.bill_id for sides in people.bills_of(MEERA.company)]
+    assert listed == [longest, BILL.bill_id, REVERSED.bill_id]
+
+
 def test_duplicate_bill_is_refused(people):
     with pytest.raises(InvalidRequestError):
         people.add_bill(BillSides(BILL.bill_id, seller=OMAR.company, buyer=KIRAN.company))
@@ -369,6 +380,23 @@ def test_bills_lists_only_the_companys_bills_in_bill_id_order(people):
 def test_languages_covers_the_people_of_both_companies(people):
     assert people.languages(BILL.bill_id) == {Language.EN, Language.TE, Language.HI}
     assert people.languages(UNRELATED.bill_id) == {Language.EN}
+
+
+def test_bills_of_lists_a_companys_bills_in_bill_id_order(people):
+    assert people.bills_of(KIRAN.company) == (BILL, REVERSED)
+    assert people.bills_of(OMAR.company) == (UNRELATED,)
+    assert people.bills_of("No Test Co") == ()
+
+
+def test_owner_language_is_what_the_companys_person_reads(people):
+    assert people.owner_language(MEERA.company) is Language.HI
+    people.set_language(MEERA.id, Language.TE)
+    assert people.owner_language(MEERA.company) is Language.TE
+
+
+def test_owner_language_of_a_company_with_nobody_is_refused(people):
+    with pytest.raises(InvalidRequestError):
+        people.owner_language("No Test Co")
 
 
 def test_people_survive_reopening_the_file(people, open_people, sent):

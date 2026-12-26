@@ -45,6 +45,7 @@ _TRANSITIONS: dict[CaseState, dict[CaseState, _Evidence]] = {
         _S.LINK_ISSUED: _PLAIN,
         _S.DISPUTED: _PLAIN,
         _S.ESCALATED: _PLAIN,
+        _S.PAID_PENDING_POSTING: _PLAIN,  # nothing left to pay
     },
     _S.AWAITING_PROOF: {_S.OPEN: _PLAIN, _S.DISPUTED: _PLAIN, _S.ESCALATED: _PLAIN},
     _S.LINK_ISSUED: {

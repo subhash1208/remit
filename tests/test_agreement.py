@@ -1,7 +1,7 @@
 import sqlite3
 from contextlib import closing
 from dataclasses import FrozenInstanceError, replace
-from datetime import timedelta
+from datetime import UTC, timedelta
 
 import pytest
 from conftest import NOW, make_invoice, race
@@ -796,3 +796,64 @@ def test_changed_bill_that_is_not_older_allows_a_new_offer(deals, erp, change):
     assert offer.status is OfferStatus.OPEN
     assert offer.approved_by == frozenset()
     assert deals.current(BUYER) == offer
+
+
+# Piece 3: what settlement reads
+
+
+def test_agreed_returns_the_offer_only_once_both_owners_approve(deals, clock):
+    assert deals.agreed(BILL) is None
+    offer = deals.offer(SELLER, FOUND_AND_DAMAGED)
+    deals.approve(SELLER, offer.id)
+    assert deals.agreed(BILL) is None
+
+    agreed = deals.approve(BUYER, offer.id)
+    clock.now = agreed.expires_at + WEEK
+
+    assert deals.agreed(BILL) == agreed
+    assert deals.agreed("BILL-102") is None
+
+
+@pytest.mark.parametrize("ending", ["rejected", "expired"])
+def test_agreed_is_none_for_a_closed_offer(deals, clock, ending):
+    offer = deals.offer(SELLER, PLAIN)
+    deals.approve(SELLER, offer.id)
+    if ending == "rejected":
+        deals.reject(BUYER, offer.id)
+    else:
+        clock.now = offer.expires_at
+
+    assert deals.agreed(BILL) is None
+
+
+def test_agreed_is_none_after_a_new_offer_replaces_the_deal(deals, erp):
+    agree(deals, PLAIN)
+    pay_a_thousand(erp)
+    deals.offer(SELLER, PLAIN)
+
+    assert deals.agreed(BILL) is None
+
+
+def test_matches_the_unchanged_bill_even_after_the_offer_is_replaced(deals, erp):
+    offer = deals.offer(SELLER, PLAIN)
+    deals.offer(BUYER, FOUND_AND_DAMAGED)
+    bill = erp.get_invoice(BILL)
+
+    assert deals.matches(offer.id, bill) is True
+    assert deals.matches(offer.id, replace(bill, modified=NOW.astimezone(UTC))) is True
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"outstanding_amount": Money(47_999_99)},
+        {"modified": NOW + timedelta(microseconds=1)},
+        {"modified": NOW - timedelta(microseconds=1)},
+        {"docstatus": DocStatus.DRAFT},
+        {"docstatus": DocStatus.CANCELLED},
+    ],
+)
+def test_matches_is_false_for_each_changed_bill_field(deals, erp, change):
+    offer = deals.offer(SELLER, PLAIN)
+
+    assert deals.matches(offer.id, replace(erp.get_invoice(BILL), **change)) is False

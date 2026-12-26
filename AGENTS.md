@@ -14,7 +14,7 @@ Remit settles stuck business bills. The seller and the buyer each have an AI age
 - `docs/superpowers/specs/2026-11-12-remit-design.md` (revision 2) still applies where revision 3 does not change it. Where the two differ, or where `.claude/rules/project.md` repeats a revision 2 rule that revision 3 changed, revision 3 wins. The changes are listed in its section 9: two agents, a web app, two approving owners, agreed deductions, and offers that stay open for 7 days.
 - Not part of the current plans: ERPNext, the capability graph and YAML registry, the MCP adapter, Mailpit.
 
-Built so far: `Money`, the case state machine, and the simulated ERP and Razorpay adapters. Nothing in the bill rooms plans is built yet.
+Built so far: `Money`, the case state machine, the simulated ERP and Razorpay adapters, and pieces 1 to 3 of the bill rooms plans (two-owner agreement, room service, web app with scripted agents and simulated payment). Pieces 4 to 7 are not built.
 
 ## Hard rules
 

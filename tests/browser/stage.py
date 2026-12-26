@@ -1,0 +1,186 @@
+"""The real demo app on a local port, a clock the test owns and watched browser pages."""
+
+import json
+import os
+import socket
+import threading
+from datetime import datetime
+from pathlib import Path
+
+import uvicorn
+from conftest import IST, Clock
+from demo_stage import SELLER_101, wait_for
+from playwright.sync_api import expect
+
+import remit
+from remit.demo import build_demo
+
+SIZES = ((360, 740), (390, 844), (768, 1024), (1360, 800))
+LAPTOP = {"viewport": {"width": 1360, "height": 800}}
+PHONE = {"viewport": {"width": 390, "height": 844}, "is_mobile": True, "has_touch": True}
+NAMES = {"en": "English", "hi": "हिन्दी", "te": "తెలుగు"}
+WORDS = json.loads((Path(remit.__file__).parent / "web" / "words.json").read_text("utf-8"))
+LAYOUT = (Path(__file__).parent / "layout.js").read_text("utf-8")
+_CSP = (
+    "addEventListener('securitypolicyviolation', (e) =>"
+    " console.error(`CSP ${e.violatedDirective} ${e.blockedURI}`))"
+)
+
+
+def words(lang, key, **values):
+    text = WORDS[lang][key]
+    for name, value in values.items():
+        text = text.replace(f"{{{name}}}", value)
+    return text
+
+
+class Stage:
+    """One demo world, its server and the browsers that visit it."""
+
+    def __init__(self, browser, folder):
+        self.browser = browser
+        with socket.socket() as listener:
+            listener.bind(("127.0.0.1", 0))
+            self.port = listener.getsockname()[1]
+        self.origin = f"http://127.0.0.1:{self.port}"
+        self.clock = Clock(datetime.now(IST))
+        self.demo = build_demo(folder, origin=self.origin, clock=self.clock)
+        self.pictures = os.environ.get("REMIT_PICTURES")
+        if self.pictures:
+            Path(self.pictures).mkdir(parents=True, exist_ok=True)
+        self.errors = []  # console errors, page errors, CSP violations
+        self.requests = []  # every address a page asked for
+        self.layout = []
+        self.held = {}  # everything each person's page has held, by person
+        self._contexts = []
+        self.serve()
+
+    def serve(self):
+        config = uvicorn.Config(
+            self.demo.app,
+            host="127.0.0.1",
+            port=self.port,
+            log_config=None,
+            access_log=False,
+            timeout_graceful_shutdown=0.2,
+        )
+        self.server = uvicorn.Server(config)
+        self._thread = threading.Thread(target=self.server.run, daemon=True)
+        self._thread.start()
+        wait_for(lambda: self.server.started, "the server")
+
+    def stop_server(self):
+        self.server.should_exit = True
+        self._thread.join(timeout=10)
+        assert not self._thread.is_alive(), "the server did not stop"
+
+    def close(self):
+        for context in self._contexts:
+            context.close()
+        self.stop_server()
+
+    def page(self, **options):
+        """A new browser context with one page, watched for errors and outside requests."""
+        context = self.browser.new_context(device_scale_factor=2 if self.pictures else 1, **options)
+        context.set_default_timeout(8000)
+        context.add_init_script(_CSP)
+        context.on("request", lambda request: self.requests.append(request.url))
+        context.on(
+            "console",
+            lambda message: (
+                message.type == "error"
+                and self.errors.append(f"{message.text} at {message.location['url']}")
+            ),
+        )
+        context.on("weberror", lambda error: self.errors.append(f"page error: {error.error}"))
+        self._contexts.append(context)
+        return context.new_page()
+
+    def invite(self, person):
+        return self.demo.links[person].split("#", 1)[1]
+
+    def open_invite(self, page, person, lang="en"):
+        """The person's link, opened and switched to `lang`, up to the code box."""
+        with page.expect_response(lambda r: r.url.endswith("/api/join")):
+            page.goto(self.demo.links[person])
+        page.get_by_role("button", name=NAMES[lang], exact=True).click()
+        expect(page.locator("html")).to_have_attribute("lang", lang)
+
+    def code(self, page):
+        """The newest one-time code, read from the demo's inbox page."""
+        inbox = page.context.new_page()
+        inbox.goto(f"{self.origin}/demo/inbox")
+        code = inbox.locator(".row strong").first.inner_text()
+        inbox.close()
+        return code
+
+    def join(self, person, lang="en", page=None):
+        """A signed-in page showing the open bill, on a new phone unless `page` is given."""
+        page = page or self.page(**PHONE)
+        self.open_invite(page, person, lang)
+        page.locator("#code").fill(self.code(page))
+        page.locator('[data-focus="confirm"]').click()
+        page.locator('[data-focus="open"]').click()
+        expect(page.locator(".shell")).to_be_visible()
+        return page
+
+    def offer(self):
+        return self.demo.services.agreements.current(SELLER_101)
+
+    def step_until(self, done, most=30):
+        for _ in range(most):
+            if done():
+                return
+            self.demo.step()
+        assert done(), f"not reached in {most} steps"
+
+    def remember(self, page, who):
+        """Keep everything the page holds now: markup, attributes and typed values."""
+        self.held.setdefault(who, []).append(held(page))
+
+    def look(self, page, screen, who, lang, view=None, page_lang=None):
+        """Check this screen at every size, keep a picture of each and what it holds."""
+        before = page.viewport_size
+        for width, height in SIZES:
+            page.set_viewport_size({"width": width, "height": height})
+            if view and width < 900:
+                page.locator(f'[data-focus="tab-{view}"]').click()
+            page.evaluate("document.fonts.ready.then(() => true)")
+            where = f"{lang} {width}px {screen} ({who})"
+            self.layout += [f"{where}: {problem}" for problem in page.evaluate(LAYOUT, width)]
+            shown = page.locator("html").get_attribute("lang")
+            if shown != (page_lang or lang):
+                self.layout.append(f"{where}: <html lang> is {shown}")
+            if self.pictures:
+                page.screenshot(path=f"{self.pictures}/{lang}-{width}-{screen}-{who}.png")
+        page.set_viewport_size(before)
+        if view and view != "room" and before["width"] < 900:
+            page.locator('[data-focus="tab-room"]').click()
+        self.remember(page, who)
+
+
+class Hold:
+    """Holds back every request of `page` for `pattern` until `release`."""
+
+    def __init__(self, page, pattern):
+        self._waiting = []
+        self._open = False
+        page.route(pattern, self._take)
+
+    def _take(self, route):
+        if self._open:
+            route.continue_()
+        else:
+            self._waiting.append(route)
+
+    def release(self):
+        self._open = True
+        while self._waiting:
+            self._waiting.pop(0).continue_()
+
+
+def held(page):
+    return page.evaluate(
+        "document.documentElement.outerHTML + '\\n' + "
+        "[...document.querySelectorAll('input, textarea')].map((n) => n.value).join('\\n')"
+    )

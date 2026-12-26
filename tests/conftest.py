@@ -12,7 +12,9 @@ from remit.api import Services, create_app
 from remit.erp import Contact, DocStatus, Invoice, StandInErp
 from remit.money import Money
 from remit.people import BillSides, Language, People, Person
+from remit.razorpay import SimulatedRazorpay
 from remit.rooms import Rooms
+from remit.settlement import Settlement
 
 IST = timezone(timedelta(hours=5, minutes=30))
 NOW = datetime(2026, 11, 13, 13, 48, tzinfo=IST)
@@ -124,7 +126,9 @@ BILL_CALLS = [
 @dataclass
 class World:
     services: Services
-    erp: StandInErp
+    erp: StandInErp  # the seller's books
+    buyer_erp: StandInErp
+    razorpay: SimulatedRazorpay
     codes: list[str]
 
     def app(self, origin=ORIGIN, stream_seconds=1.5):
@@ -159,13 +163,26 @@ def world(tmp_path, clock):
         people.add_person(person)
     people.add_bill(BillSides(BILL, SELLER_CO, BUYER_CO))
     people.add_bill(BillSides("BILL-OTHER", "Third Test Co", "Fourth Test Co"))
-    erp = StandInErp(clock=clock, invoices=[make_invoice(BILL, OUTSTANDING)])
+    # Every bill a test lists needs books: the web layer reads what is still outstanding.
+    invoices = [make_invoice(n, OUTSTANDING) for n in (BILL, "BILL-102", "BILL-OTHER")]
+    erp, buyer_erp = (StandInErp(clock=clock, invoices=invoices) for _ in range(2))
+    razorpay = SimulatedRazorpay(clock=clock)
+    agreements = Agreements(path, erp=erp, clock=clock)
+    settlement = Settlement(
+        path,
+        agreements=agreements,
+        seller_erp=erp,
+        buyer_erp=buyer_erp,
+        razorpay=razorpay,
+        clock=clock,
+    )
     services = Services(
         people=people,
         rooms=Rooms(path, clock=clock),
-        agreements=Agreements(path, erp=erp, clock=clock),
+        agreements=agreements,
+        settlement=settlement,
     )
-    return World(services, erp, codes)
+    return World(services, erp, buyer_erp, razorpay, codes)
 
 
 @pytest.fixture

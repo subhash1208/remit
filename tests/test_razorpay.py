@@ -26,6 +26,17 @@ def test_create_link_is_created_with_reference_invoice_and_sequence(razorpay):
     assert link.payments == ()
 
 
+def test_short_url_is_the_demo_payment_page_of_that_link(razorpay):
+    first = create(razorpay, seq=1)
+    second = create(razorpay, seq=2)
+
+    assert first.short_url == f"/demo/pay/{first.id}"
+    assert second.short_url == f"/demo/pay/{second.id}"
+    razorpay.simulate_customer_payment(first.id, first.amount)
+    assert razorpay.fetch(first.id).short_url == first.short_url
+    assert razorpay.cancel(second.id).short_url == second.short_url
+
+
 def test_create_request_sends_fixed_flags_and_epoch_expiry(razorpay):
     expire_by = NOW + timedelta(hours=1)
 

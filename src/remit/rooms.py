@@ -53,6 +53,23 @@ class Message:
     at: datetime
 
 
+def clean_text(text: str) -> str:
+    """The text as it would be saved, or InvalidRequestError if it cannot be a message."""
+    require_text(text, "text")
+    text = text.strip()
+    if len(text) > _MAX_TEXT:
+        raise InvalidRequestError(f"text must be at most {_MAX_TEXT} characters")
+    try:
+        text.encode()
+    except UnicodeEncodeError:
+        # `from None`: the chained error would carry the message text.
+        raise InvalidRequestError("text must be valid Unicode") from None
+    # Not Cn: an emoji newer than Python's Unicode table is unassigned here but visible.
+    if all(unicodedata.category(char) in _INVISIBLE for char in text):
+        raise InvalidRequestError("text must not be blank")
+    return text
+
+
 class Rooms:
     """Chat on bills, saved in the SQLite file at `path`."""
 
@@ -67,18 +84,7 @@ class Rooms:
         """Save a message, trimmed at the ends."""
         if not isinstance(channel, Channel):
             raise InvalidRequestError("channel must be a Channel member")
-        require_text(text, "text")
-        text = text.strip()
-        if len(text) > _MAX_TEXT:
-            raise InvalidRequestError(f"text must be at most {_MAX_TEXT} characters")
-        try:
-            text.encode()
-        except UnicodeEncodeError:
-            # `from None`: the chained error would carry the message text.
-            raise InvalidRequestError("text must be valid Unicode") from None
-        # Not Cn: an emoji newer than Python's Unicode table is unassigned here but visible.
-        if all(unicodedata.category(char) in _INVISIBLE for char in text):
-            raise InvalidRequestError("text must not be blank")
+        text = clean_text(text)
         now = read_clock(self._clock)
         with transaction(self._path) as db:
             cursor = db.execute(

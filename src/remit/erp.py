@@ -56,6 +56,13 @@ class Invoice:
         object.__setattr__(self, "docstatus", DocStatus(self.docstatus))
 
 
+class EntryKind(StrEnum):
+    """Money received, or an amount taken off the bill."""
+
+    PAYMENT = "payment"
+    CREDIT = "credit"
+
+
 @dataclass(frozen=True)
 class PaymentEntry:
     name: str
@@ -63,6 +70,7 @@ class PaymentEntry:
     amount: Money
     reference_no: str
     docstatus: DocStatus
+    kind: EntryKind = EntryKind.PAYMENT
 
 
 class ErpAdapter(Protocol):
@@ -73,6 +81,15 @@ class ErpAdapter(Protocol):
     def list_payment_entries(self, reference_no: str) -> list[PaymentEntry]: ...
 
     def record_payment(
+        self,
+        principal: Principal,
+        *,
+        invoice_id: str,
+        amount: Money,
+        reference_no: str,
+    ) -> PaymentEntry: ...
+
+    def record_credit(
         self,
         principal: Principal,
         *,
@@ -102,7 +119,9 @@ class StandInErp(ErpAdapter):
         self._entry_sequence = 0
         self._locks = KeyedLock()
         self._store_lock = threading.RLock()
-        self._faults = FaultInjector("ERP", frozenset({"record_payment", "cancel_payment_entry"}))
+        self._faults = FaultInjector(
+            "ERP", frozenset({"record_payment", "record_credit", "cancel_payment_entry"})
+        )
         self.inject_fault = self._faults.arm
 
     def get_invoice(self, invoice_id: str) -> Invoice:
@@ -140,11 +159,33 @@ class StandInErp(ErpAdapter):
     ) -> PaymentEntry:
         return self._faults.run(
             "record_payment",
-            lambda: self._record_once(principal, invoice_id, amount, reference_no),
+            lambda: self._record_once(
+                EntryKind.PAYMENT, principal, invoice_id, amount, reference_no
+            ),
+        )
+
+    def record_credit(
+        self,
+        principal: Principal,
+        *,
+        invoice_id: str,
+        amount: Money,
+        reference_no: str,
+    ) -> PaymentEntry:
+        return self._faults.run(
+            "record_credit",
+            lambda: self._record_once(
+                EntryKind.CREDIT, principal, invoice_id, amount, reference_no
+            ),
         )
 
     def _record_once(
-        self, principal: Principal, invoice_id: str, amount: Money, reference_no: str
+        self,
+        kind: EntryKind,
+        principal: Principal,
+        invoice_id: str,
+        amount: Money,
+        reference_no: str,
     ) -> PaymentEntry:
         _require_poster(principal, "record")
         require_text(invoice_id, "invoice_id")
@@ -153,7 +194,7 @@ class StandInErp(ErpAdapter):
         with self._locks.hold(invoice_id), self._store_lock:
             live = next(iter(self.list_payment_entries(reference_no)), None)
             if live is not None:
-                if (live.invoice_id, live.amount) != (invoice_id, amount):
+                if (live.invoice_id, live.amount, live.kind) != (invoice_id, amount, kind):
                     raise InvalidRequestError(
                         f"reference_no {reference_no} is recorded for other terms"
                     )
@@ -163,7 +204,7 @@ class StandInErp(ErpAdapter):
                 raise InvalidRequestError(f"invoice {invoice_id} is not submitted")
             if amount.paise == 0 or amount > invoice.outstanding_amount:
                 raise InvalidRequestError("payment must be positive and not exceed outstanding")
-            return self._post(invoice, amount, reference_no)
+            return self._post(invoice, amount, reference_no, kind)
 
     def cancel_payment_entry(self, principal: Principal, name: str) -> PaymentEntry:
         return self._faults.run("cancel_payment_entry", lambda: self._cancel_once(principal, name))
@@ -186,7 +227,9 @@ class StandInErp(ErpAdapter):
             return cancelled
 
     # Caller holds the store lock.
-    def _post(self, invoice: Invoice, amount: Money, reference_no: str) -> PaymentEntry:
+    def _post(
+        self, invoice: Invoice, amount: Money, reference_no: str, kind: EntryKind
+    ) -> PaymentEntry:
         self._set_outstanding(invoice, invoice.outstanding_amount - amount)
         self._entry_sequence += 1
         entry = PaymentEntry(
@@ -195,6 +238,7 @@ class StandInErp(ErpAdapter):
             amount=amount,
             reference_no=reference_no,
             docstatus=DocStatus.SUBMITTED,
+            kind=kind,
         )
         self._entries[entry.name] = entry
         return entry

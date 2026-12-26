@@ -43,6 +43,7 @@ class PaymentLink:
     amount: Money
     expire_by: datetime
     status: LinkStatus
+    short_url: str
     payments: tuple[LinkPayment, ...] = ()
 
 
@@ -168,13 +169,15 @@ class SimulatedRazorpay(PaymentLinkAdapter):
                 raise InvalidRequestError(f"reference_id {reference_id} already exists")
             with self._store_lock:
                 self._link_sequence += 1
+                link_id = f"plink_sim_{self._link_sequence:04d}"
                 link = PaymentLink(
-                    id=f"plink_sim_{self._link_sequence:04d}",
+                    id=link_id,
                     invoice=invoice,
                     reference_id=reference_id,
                     amount=amount,
                     expire_by=expire_by,
                     status=LinkStatus.CREATED,
+                    short_url=f"/demo/pay/{link_id}",
                 )
                 self._links[link.id] = link
             return link
