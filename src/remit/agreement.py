@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from pathlib import Path
+from typing import cast
 
 from remit.erp import DocStatus, ErpAdapter, Invoice
 from remit.errors import (
@@ -258,7 +259,7 @@ class Agreements:
         """Shared events on the bill plus the member's side's private ones, oldest first."""
         with self._transaction("BEGIN") as db:
             rows = db.execute(
-                f"SELECT * FROM events WHERE {_VISIBLE} ORDER BY seq",
+                f"SELECT * FROM events WHERE {_VISIBLE} ORDER BY seq",  # noqa: S608 - constant SQL
                 (member.bill_id, member.side),
             ).fetchall()
         return tuple(
@@ -279,7 +280,7 @@ class Agreements:
         """The newest event seq this side may see, or 0."""
         with self._transaction("BEGIN") as db:
             row = db.execute(
-                f"SELECT COALESCE(MAX(seq), 0) FROM events WHERE {_VISIBLE}",
+                f"SELECT COALESCE(MAX(seq), 0) FROM events WHERE {_VISIBLE}",  # noqa: S608 - constant SQL
                 (member.bill_id, member.side),
             ).fetchone()
         return int(row[0])
@@ -350,8 +351,7 @@ def _append(
             json.dumps(body),
         ),
     )
-    assert cursor.lastrowid is not None  # always set after an INSERT
-    return cursor.lastrowid
+    return cast(int, cursor.lastrowid)  # always set after an INSERT
 
 
 def _within_limit(db: sqlite3.Connection, member: Member, to_pay: Money) -> bool:

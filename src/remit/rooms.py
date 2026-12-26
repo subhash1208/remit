@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
+from typing import cast
 
 from remit.agreement import Member, Role, Side
 from remit.errors import InvalidRequestError, read_clock, require_text
@@ -100,9 +101,8 @@ class Rooms:
                     text,
                 ),
             )
-        assert cursor.lastrowid is not None  # always set after an INSERT
         return Message(
-            cursor.lastrowid,
+            cast(int, cursor.lastrowid),  # always set after an INSERT
             member.bill_id,
             channel,
             member.side,
@@ -116,7 +116,7 @@ class Rooms:
         """The channel's messages the member's side may see, oldest first."""
         with transaction(self._path, "BEGIN") as db:
             rows = db.execute(
-                f"SELECT * FROM messages WHERE {_VISIBLE} AND channel = ? ORDER BY id",
+                f"SELECT * FROM messages WHERE {_VISIBLE} AND channel = ? ORDER BY id",  # noqa: S608 - constant SQL
                 (member.bill_id, member.side, channel),
             ).fetchall()
         return tuple(_message(row) for row in rows)
@@ -125,7 +125,7 @@ class Rooms:
         """The newest message id this side may see, or 0."""
         with transaction(self._path, "BEGIN") as db:
             row = db.execute(
-                f"SELECT COALESCE(MAX(id), 0) FROM messages WHERE {_VISIBLE}",
+                f"SELECT COALESCE(MAX(id), 0) FROM messages WHERE {_VISIBLE}",  # noqa: S608 - constant SQL
                 (member.bill_id, member.side),
             ).fetchone()
         return int(row[0])

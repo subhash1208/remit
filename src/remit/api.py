@@ -238,7 +238,8 @@ def create_app(services: Services, *, origin: str, stream_seconds: float = 300) 
         listed: list[dict[str, object]] = []
         for sides in services.people.bills(person):
             member = member_on(person, sides)
-            assert member is not None  # bills() returns only the person's company's bills
+            if member is None:
+                raise RuntimeError("bills() returned a bill of another company")
             view = services.settlement.view(member)
             offer = services.agreements.current(member)
             private = services.rooms.messages(member, Channel.PRIVATE)

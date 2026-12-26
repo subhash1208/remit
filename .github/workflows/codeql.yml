@@ -13,6 +13,8 @@ permissions:
 jobs:
   analyze:
     name: analyze (python)
+    # GitHub offers code scanning on private repositories only as a paid product; it runs again once the repository is public.
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
