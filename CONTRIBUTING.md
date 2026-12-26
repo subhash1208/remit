@@ -80,7 +80,7 @@ Install once with `just hooks` (runs `uv run pre-commit install`). Hooks run in 
 - `commit-msg`: Conventional Commit message check.
 - `pre-push`: `mypy src` and `pytest`.
 
-CI (`.github/workflows/ci.yml`) runs lint (including ruff's `S` security rules) and typecheck on Ubuntu, tests on Ubuntu and Windows, browser tests in Chromium, Firefox and WebKit, gitleaks over full history, a `rzp_live_` guard, and a dependency audit. CodeQL (`codeql.yml`) and the PR-title check (`pr-title.yml`) run as separate workflows. CodeQL is skipped while the repository is private.
+CI (`.github/workflows/ci.yml`) runs lint (including ruff's `S` security rules) and typecheck on Ubuntu, tests on Ubuntu and Windows, browser tests in Chromium, Firefox and WebKit, gitleaks over full history, a `rzp_live_` guard, and a dependency audit. CodeQL (`codeql.yml`) and the PR-title check (`pr-title.yml`) run as separate workflows.
 
 Required status check for branch protection on `main`: **`ci-ok`**. It passes only when every CI job succeeds. Also recommended: require the **`conventional title`** check (the display name of the `conventional-title` job in `pr-title.yml`) next to `ci-ok`. Squash merges use the PR title as the commit subject, so the title check must gate the merge too.
 
