@@ -5,6 +5,7 @@ import os
 import socket
 import sys
 import threading
+import time
 import warnings
 from datetime import datetime
 from pathlib import Path
@@ -12,7 +13,7 @@ from pathlib import Path
 import uvicorn
 from conftest import IST, Clock
 from demo_stage import SELLER_101, wait_for
-from playwright.sync_api import expect
+from playwright.sync_api import Error, expect
 
 import remit
 from remit.demo import build_demo
@@ -43,9 +44,23 @@ def tab_key(page):
     return "Alt+Tab" if sys.platform == "darwin" and engine(page) == "webkit" else "Tab"
 
 
+def wait_until(page, expression, seconds=8.0):
+    """Poll from here: in Firefox the page's policy blocks the eval that wait_for_function loops."""
+    deadline = time.monotonic() + seconds
+    while True:
+        try:
+            if page.evaluate(expression):
+                return
+        except Error as error:
+            if "context was destroyed" not in str(error):  # else the page was navigating
+                raise
+        assert time.monotonic() < deadline, f"still not true after {seconds}s: {expression}"
+        page.wait_for_timeout(50)
+
+
 def came_back(page):
     """Whether Back restored this page from the back/forward cache; warns when it did not."""
-    page.wait_for_function("window.restored !== undefined")
+    wait_until(page, "window.restored !== undefined")
     restored = page.evaluate("window.restored")
     if not restored:
         warnings.warn(

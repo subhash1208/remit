@@ -20,6 +20,8 @@ h1, h2, h3, .big, .brand { margin: 0; font-family: 'Anek Latin', 'Anek Devanagar
 h1 { font-size: 21px; }
 h2 { font-size: 20px; }
 h3 { font-size: 16px; }
+/* Anek Devanagari is 1.71em tall and Anek Telugu 1.5em, on a baseline set by Anek Latin. */
+:is(h1, h2, h3):is(:lang(hi), :lang(te)) { line-height: 1.5; padding-bottom: 0.4em; }
 p { margin: 0; }
 .big { font-size: 34px; }
 .brand { font-size: 26px; font-weight: 700; }

@@ -78,11 +78,11 @@ export function follow(path, changed, lost) {
     source.onerror = () => {
       // The service ends each stream after a while; a quick reconnect is not worth a warning.
       warning ??= setTimeout(() => lost(true), 5000);
-      // The browser gives up on a refused stream, so look at why and open a new one.
-      if (source.readyState === EventSource.CLOSED) {
-        changed();
-        retry = setTimeout(open, 3000);
-      }
+      // A refused stream is closed for good: look at why.
+      if (source.readyState === EventSource.CLOSED) changed();
+      // Each browser waits differently before its own retry, so every retry is ours.
+      source.close();
+      retry = setTimeout(open, 3000);
     };
   }
   open();

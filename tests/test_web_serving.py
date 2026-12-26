@@ -1,6 +1,8 @@
 """How the web service serves the pages, and what those files load."""
 
+import errno
 import json
+import os
 import re
 from urllib.parse import urljoin
 
@@ -66,6 +68,23 @@ def test_nothing_outside_the_web_files_is_found(world, path):
     client = TestClient(world.app(), raise_server_exceptions=False)
 
     assert_error(client.get(path, follow_redirects=False), 404, "not_found")
+
+
+@pytest.mark.parametrize("code", [errno.EINVAL, errno.EACCES, errno.EIO])
+def test_web_file_that_cannot_be_looked_up_is_not_found(world, monkeypatch, caplog, code):
+    real = os.stat
+
+    def stat(path, *args, **kwargs):
+        if str(path).endswith("app.js"):
+            raise OSError(code, "no such luck")  # EACCES makes a PermissionError
+        return real(path, *args, **kwargs)
+
+    client = TestClient(world.app(), raise_server_exceptions=False)
+    monkeypatch.setattr(os, "stat", stat)
+
+    assert_error(client.get("/web/app.js"), 404, "not_found")
+    assert client.get("/web/app.css").status_code == 200
+    assert "web file lookup failed" in caplog.text
 
 
 def test_index_html_loads_only_its_own_files(world):

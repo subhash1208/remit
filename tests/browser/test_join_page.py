@@ -3,7 +3,7 @@
 import pytest
 from playwright.sync_api import expect
 
-from browser.stage import PHONE, words
+from browser.stage import PHONE, wait_until, words
 
 _SENT = words("en", "w_join_sent")
 
@@ -101,5 +101,5 @@ def test_tab_on_the_join_page_stays_when_another_tab_signs_in(stage):
 
     stage.join("kiran", page=page.context.new_page())
 
-    page.wait_for_function("window.heard")
+    wait_until(page, "window.heard")
     expect(page.locator("#code")).to_have_value("123")

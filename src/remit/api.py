@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import mimetypes
+import os
 import sqlite3
 import threading
 import time
@@ -113,6 +114,16 @@ class _ApiError(Exception):
         self.code = code
 
 
+class _WebFiles(StaticFiles):
+    # Starlette makes only some lookup errors a 404; Windows raises others for a long name.
+    def lookup_path(self, path: str) -> tuple[str, os.stat_result | None]:
+        try:
+            return super().lookup_path(path)
+        except OSError as exc:
+            _log.warning("web file lookup failed with %s", type(exc).__name__)
+            return "", None
+
+
 class _MessageLimit:
     # shortcut: held in this process and lost on restart; move it to the database
     # when the service runs more than one worker.
@@ -202,7 +213,7 @@ def create_app(services: Services, *, origin: str, stream_seconds: float = 300) 
         return FileResponse(_WEB / "index.html")
 
     # check_dir=False lets the service start where the page files are absent.
-    app.mount("/web", StaticFiles(directory=_WEB, check_dir=False))
+    app.mount("/web", _WebFiles(directory=_WEB, check_dir=False))
 
     @app.post("/api/join", status_code=204)
     def join(body: _Invite) -> None:
