@@ -10,7 +10,7 @@ Planned: AI agents, capability-graph tool layer, ERPNext adapter, Razorpay test-
 
 Everything here is synthetic test data. Nothing in this repo proves recovered revenue or production readiness.
 
-License: MIT. The bundled fonts are under the SIL Open Font License; the texts are in `src/remit/web/fonts/` (`OFL-*.txt`).
+License: all rights reserved; no use without written permission (see [`LICENSE`](LICENSE)). The bundled fonts are under the SIL Open Font License; the texts are in `src/remit/web/fonts/` (`OFL-*.txt`).
 
 ## Run the demo
 
