@@ -1,0 +1,37 @@
+title = "Remit gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "razorpay-test-key-id"
+description = "Razorpay test-mode key ID"
+regex = '''rzp_test_[A-Za-z0-9]{14,}'''
+tags = ["key", "razorpay"]
+keywords = ["rzp_test_"]
+
+[[rules.allowlists]]
+description = "Narrow allowlist for the test-key rule only: synthetic test fixtures. Source paths are never allowlisted."
+# Fixtures must use obviously fake values such as rzp_test_FAKEKEY0000000000.
+# Keep these paths narrow; a broad path here would hide real leaks.
+paths = [
+    '''^tests/fixtures/synthetic/''',
+]
+stopwords = [
+    "rzp_test_FAKE",
+    "rzp_test_EXAMPLE",
+]
+
+[[rules]]
+id = "razorpay-live-key-id"
+description = "Razorpay live-mode key ID (must never be in the repo)"
+regex = '''rzp_live_[A-Za-z0-9]{14,}'''
+tags = ["key", "razorpay", "live"]
+keywords = ["rzp_live_"]
+
+[[rules]]
+id = "razorpay-webhook-secret-assignment"
+description = "Razorpay webhook or key secret assigned in code or config"
+regex = '''(?i)razorpay[_-]?(key[_-]?secret|webhook[_-]?secret)\s*[:=]\s*['"]?[A-Za-z0-9_\-]{16,}'''
+tags = ["secret", "razorpay"]
+keywords = ["razorpay"]

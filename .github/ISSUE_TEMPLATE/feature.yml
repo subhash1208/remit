@@ -1,0 +1,64 @@
+name: Feature request
+description: Propose a new capability, integration, or change to existing behavior.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before filing, check the design spec in docs/superpowers/specs/. Anti-goals there are out of scope.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is hard or impossible today, and for whom?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Capability graph / registry
+        - MCP adapter
+        - Supervisor (agent)
+        - ERP integration
+        - Razorpay (test mode)
+        - Mail (Mailpit)
+        - Ledger / approvals
+        - CI / tooling
+        - Docs
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - P0 - blocking the design
+        - P1 - needed for the next milestone
+        - P2 - useful
+        - P3 - nice to have
+    validations:
+      required: true
+  - type: checkboxes
+    id: guardrails
+    attributes:
+      label: Guardrails
+      description: Confirm the proposal keeps these in place.
+      options:
+        - label: Money stays integer paise.
+        - label: Only synthetic data is used in examples and tests.
+        - label: Razorpay stays in test mode.
+        - label: Outbound mail still goes to Mailpit only.
+        - label: Approval and ledger rules stay enforced in server code.

@@ -1,0 +1,10 @@
+{
+  "name": "Remit",
+  "short_name": "Remit",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#A61E2D",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

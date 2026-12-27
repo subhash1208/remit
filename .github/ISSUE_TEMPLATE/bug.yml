@@ -1,0 +1,70 @@
+name: Bug report
+description: Something in Remit behaves differently from the spec or from what you expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Do not include real customer data, real keys, or real email addresses. Use synthetic examples.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      description: Cite the spec section in docs/superpowers/specs/ if one applies.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start the service with ...
+        2. Call ...
+        3. See ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Capability graph / registry
+        - MCP adapter
+        - Supervisor (agent)
+        - ERP integration
+        - Razorpay (test mode)
+        - Mail (Mailpit)
+        - Ledger / approvals
+        - CI / tooling
+        - Docs
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - P0 - money or approval rule broken, data exposure
+        - P1 - core flow broken
+        - P2 - degraded, workaround exists
+        - P3 - cosmetic or minor
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Python version, OS, commit SHA, and whether you ran `just check` / `just test`.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or output
+      description: Redact anything secret before pasting. Gitleaks will flag committed keys.
+      render: shell

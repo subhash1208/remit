@@ -199,7 +199,7 @@ Decided:
 - Razorpay test account created by the user; simulated adapter behind the same interface until test-mode links are confirmed. **[USER]**
 - Personal, free model only. **[USER]**
 - Customer side is a local message drop or CLI file; payment status by polling; the "customer pays" step is manual in test mode. **[CALL]**
-- Repo name Remit, MIT licence. **[CALL]**
+- Repo name Remit. **[CALL]** Licence: all rights reserved, see `LICENSE` (replaced MIT on 2026-12-26). **[USER]**
 
 Open (only the user can answer):
 1. Does your employment agreement restrict publishing a design resembling employer systems? This design uses public vocabulary and one edge type, but please confirm.
