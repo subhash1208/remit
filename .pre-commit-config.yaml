@@ -24,7 +24,7 @@ repos:
 
   # Pinned to the same ruff version as uv.lock, so hook and CI results match.
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.5
+    rev: v0.17.8
     hooks:
       - id: ruff
         args: [--fix]
