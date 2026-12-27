@@ -1,0 +1,140 @@
+schema: 1
+run_id: 2026-12-25-1
+request: Build piece 3 of the bill rooms roadmap from its own plan, docs/superpowers/plans/2026-12-22-03-web-app.md
+work_type: feature
+then_request: null
+status: done
+waiting_for: null
+stages:
+  - slug: workspace-scaffold
+    phase: initialization
+    status: done
+    reason: null
+  - slug: workspace-detection
+    phase: initialization
+    status: done
+    reason: null
+  - slug: state-init
+    phase: initialization
+    status: done
+    reason: null
+  - slug: intent-capture
+    phase: ideation
+    status: done
+    reason: null
+  - slug: market-research
+    phase: ideation
+    status: skipped
+    reason: Already settled in the approved design, roadmap and mock-ups
+  - slug: feasibility
+    phase: ideation
+    status: skipped
+    reason: Already settled in the approved design, roadmap and mock-ups
+  - slug: scope-definition
+    phase: ideation
+    status: done
+    reason: null
+  - slug: team-formation
+    phase: ideation
+    status: skipped
+    reason: Already settled in the approved design, roadmap and mock-ups
+  - slug: rough-mockups
+    phase: ideation
+    status: skipped
+    reason: Already settled in the approved design, roadmap and mock-ups
+  - slug: approval-handoff
+    phase: ideation
+    status: done
+    reason: null
+  - slug: reverse-engineering
+    phase: inception
+    status: skipped
+    reason: Pieces 1 and 2 were built and reviewed in this session
+  - slug: practices-discovery
+    phase: inception
+    status: skipped
+    reason: Answered by AGENTS.md
+  - slug: requirements-analysis
+    phase: inception
+    status: done
+    reason: null
+  - slug: user-stories
+    phase: inception
+    status: skipped
+    reason: Fixed in the approved design and plan for piece 3
+  - slug: refined-mockups
+    phase: inception
+    status: skipped
+    reason: Fixed in the approved design and plan for piece 3
+  - slug: domain-design
+    phase: inception
+    status: skipped
+    reason: Fixed in the approved design and plan for piece 3
+  - slug: units-generation
+    phase: inception
+    status: done
+    reason: null
+  - slug: contract-design
+    phase: inception
+    status: skipped
+    reason: Fixed in the approved design and plan for piece 3
+  - slug: delivery-planning
+    phase: inception
+    status: done
+    reason: null
+  - slug: functional-design
+    phase: construction
+    status: skipped
+    reason: Rules are fixed in the approved plan; two small gaps are settled in the code plan
+  - slug: nfr-requirements
+    phase: construction
+    status: skipped
+    reason: Security, accessibility and size rules are in the approved plan
+  - slug: nfr-design
+    phase: construction
+    status: skipped
+    reason: Security, accessibility and size rules are in the approved plan
+  - slug: infrastructure-design
+    phase: construction
+    status: skipped
+    reason: Local demo only, nothing is hosted
+  - slug: code-generation
+    phase: construction
+    status: done
+    reason: null
+  - slug: build-and-test
+    phase: construction
+    status: done
+    reason: null
+  - slug: ci-pipeline
+    phase: construction
+    status: skipped
+    reason: "Not part of piece 3: no deployment or CI change was asked for"
+  - slug: go-live-offer
+    phase: operation
+    status: skipped
+    reason: "Not part of piece 3: no deployment or CI change was asked for"
+  - slug: hosting-choice
+    phase: operation
+    status: skipped
+    reason: "Not part of piece 3: no deployment or CI change was asked for"
+  - slug: deploy-ready
+    phase: operation
+    status: skipped
+    reason: "Not part of piece 3: no deployment or CI change was asked for"
+  - slug: go-live
+    phase: operation
+    status: skipped
+    reason: "Not part of piece 3: no deployment or CI change was asked for"
+  - slug: watch-setup
+    phase: operation
+    status: skipped
+    reason: "Not part of piece 3: no deployment or CI change was asked for"
+current: null
+approvals: []
+nudges: 0
+progress_mark: ""
+paused: null
+stuck_reason: null
+started_at: 2026-12-25T07:10:12+00:00
+updated_at: 2026-12-26T03:23:18+00:00

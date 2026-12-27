@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Buyer's phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400;600;700&family=Anek+Latin:wght@500;600;700&family=Anek+Telugu:wght@400;600;700&family=Mukta:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+button,select{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #F2B705;outline-offset:2px}
+</style>
+</helmet>
+<div lang="{{lang}}" style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #FFFFFF; color: #241A1C; font-family: Mukta, 'Anek Telugu', system-ui, sans-serif; font-size: 16px; line-height: 1.4; display: flex; flex-direction: column">
+
+<sc-if value="{{landing}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; display: flex; flex-direction: column; background: #A61E2D; color: #FFFFFF; padding: 40px 24px 28px; gap: 24px">
+<div style="font-family: 'Anek Latin', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.1">Remit</div>
+<div role="group" aria-label="Language" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{langs}}" as="l" hint-placeholder-count="3">
+<button lang="{{l.id}}" onClick="{{l.pick}}" aria-pressed="{{l.on}}" style="min-height: 48px; border: 2px solid #FFFFFF; border-radius: 8px; background: {{l.bg}}; color: {{l.ink}}; font-weight: 600">{{l.name}}</button>
+</sc-for>
+</div>
+<h1 style="margin: 0; font-family: 'Anek Latin', 'Anek Devanagari', 'Anek Telugu', sans-serif; font-weight: 600; font-size: 36px; line-height: 1.25">{{t.title}}</h1>
+<div style="background: #FFFFFF; color: #241A1C; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; gap: 12px"><span>{{t.total}}</span><span style="font-weight: 600">₹48,000</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span>{{t.paid}}</span><span style="font-weight: 600">₹30,000</span></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-top: 1px solid #E8DADB; padding-top: 12px"><span>{{t.unpaid}}</span><span style="font-family: 'Anek Latin', sans-serif; font-weight: 600; font-size: 28px; color: #A61E2D">₹18,000</span></div>
+</div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px">
+<button onClick="{{open}}" style="min-height: 54px; border: 0; border-radius: 10px; background: #FFFFFF; color: #A61E2D; font-weight: 600; font-size: 18px">{{t.open}}</button>
+<div style="text-align: center; font-size: 15px">{{t.noapp}}</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{room}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+<header style="padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 9px; border-bottom: 1px solid #E8DADB">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<span style="font-family: 'Anek Latin', sans-serif; font-weight: 700; font-size: 20px; color: #A61E2D">Remit</span>
+<select aria-label="Language" value="{{lang}}" onChange="{{setLang}}" style="min-height: 44px; padding: 0 10px; border-radius: 8px; border: 1px solid #A58E91; background: #FFFFFF; color: #241A1C">
+<option value="en">English</option>
+<option value="hi">हिन्दी</option>
+<option value="te">తెలుగు</option>
+</select>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h1 style="margin: 0; font-family: 'Anek Latin', 'Anek Devanagari', 'Anek Telugu', sans-serif; font-weight: 600; font-size: 21px; line-height: 1.25">{{t.room}}</h1><span style="font-family: 'Anek Latin', sans-serif; font-weight: 600; font-size: 23px; color: #A61E2D">₹15,000</span></div>
+<div role="img" aria-label="₹30,000 + ₹3,000 + ₹15,000 = ₹48,000" style="display: flex; gap: 3px; height: 18px"><div style="flex: 30 1 0; background: #2B3A8C; border-radius: 5px 0 0 5px"></div><div style="flex: 3 1 0; background: #F2B705"></div><div style="flex: 15 1 0; box-sizing: border-box; border: 2px solid #A61E2D; border-radius: 0 5px 5px 0"></div></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 10px; background: #FBEFF0">
+<button onClick="{{showAll}}" aria-pressed="{{isAll}}" style="min-height: 44px; border: 0; border-radius: 7px; background: {{allBg}}; color: {{allInk}}; font-weight: 600">{{t.everyone}}</button>
+<button onClick="{{showMine}}" aria-pressed="{{isMine}}" style="min-height: 44px; border: 0; border-radius: 7px; background: {{mineBg}}; color: {{mineInk}}; font-weight: 600">{{t.mine}}</button>
+</div>
+</header>
+<div tabindex="0" role="region" aria-label="{{t.everyone}}" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column-reverse">
+<div style="padding: 14px 16px; margin-bottom: auto; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{msgs}}" as="m" hint-placeholder-count="4">
+<div style="align-self: {{m.side}}; max-width: 84%; display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 14px; color: #5E4A4D; text-align: {{m.align}}">{{m.who}}</div>
+<div style="padding: 9px 13px; border-radius: {{m.shape}}; background: {{m.bg}}; color: {{m.ink}}">{{m.text}}</div>
+<sc-if value="{{m.translated}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{flip}}" style="align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: transparent; color: #A61E2D; font-size: 14px; text-decoration: underline">{{flipText}}</button>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="padding: 10px 16px; display: flex; gap: 8px">
+<input aria-label="{{hint}}" placeholder="{{hint}}" value="{{draft}}" onChange="{{type}}" onKeyDown="{{key}}" style="flex: 1; min-width: 0; box-sizing: border-box; min-height: 46px; padding: 0 14px; border-radius: 8px; border: 1px solid #A58E91; font: inherit; color: #241A1C; background: #FFFFFF">
+<button onClick="{{send}}" style="min-height: 46px; padding: 0 16px; border-radius: 8px; border: 2px solid #2B3A8C; background: #FFFFFF; color: #2B3A8C; font-weight: 600">{{t.send}}</button>
+</div>
+<div style="padding: 12px 16px 18px; background: #FFE9A8; display: flex; flex-direction: column; gap: 10px">
+<div><div style="font-weight: 600; font-size: 18px">{{stepTitle}}</div><div style="font-size: 15px">{{stepText}}</div></div>
+<button onClick="{{next}}" style="min-height: 52px; border: 0; border-radius: 10px; background: #2B3A8C; color: #FFFFFF; font-weight: 600; font-size: 18px">{{stepButton}}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; background: #2B3A8C; color: #FFFFFF; padding: 56px 24px 28px; gap: 26px">
+<div style="font-family: 'Anek Latin', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.1">Remit</div>
+<h1 style="margin: 0; font-family: 'Anek Latin', 'Anek Devanagari', 'Anek Telugu', sans-serif; font-weight: 600; font-size: 40px; line-height: 1.25">{{t.done}}</h1>
+<div style="background: #FFFFFF; color: #241A1C; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; gap: 12px"><span>{{t.d1}}</span><span style="font-weight: 600">₹30,000</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span>{{t.d2}}</span><span style="font-weight: 600">{{t.off}}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span>{{t.d3}}</span><span style="font-weight: 600">₹15,000</span></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-top: 1px solid #DADDF0; padding-top: 12px"><span>{{t.d4}}</span><span style="font-family: 'Anek Latin', sans-serif; font-weight: 600; font-size: 28px; color: #2B3A8C">₹0</span></div>
+</div>
+<div style="font-size: 17px">{{t.same}}</div>
+<button onClick="{{again}}" style="margin-top: auto; min-height: 54px; border: 2px solid #FFFFFF; border-radius: 10px; background: transparent; color: #FFFFFF; font-weight: 600; font-size: 18px">{{t.again}}</button>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["0","1","3"],"default":"0"},"language":{"editor":"enum","options":["en","hi","te"],"default":"en"},"$preview":{"width":390,"height":844}}'>
+const WORDS = {
+  en: {
+    title: 'Kiran Traders wants to sort out bill 101 with you', total: 'Bill total', paid: 'You have paid', unpaid: 'They show unpaid',
+    open: 'Open the bill', noapp: "No app to install. We'll check your phone number with a code.",
+    room: 'Kiran Traders, bill 101', everyone: 'Everyone', mine: 'Only my agent', send: 'Send', hintAll: 'Message Kiran', hintMine: 'Ask your agent',
+    askT: 'Agree to pay ₹15,000?', askS: 'Kiran has approved ₹3,000 off.', askB: 'Approve ₹15,000',
+    payT: 'Both sides agreed', payS: 'Pay by UPI, card or bank transfer.', payB: 'Pay ₹15,000 with Razorpay',
+    done: 'Bill 101 is settled', d1: 'Paid 3 December', d2: 'Damaged box', off: '₹3,000 off', d3: 'Paid today', d4: 'Left to pay',
+    same: 'Kiran Traders has the same record, so nobody needs to call you about this bill again.', again: 'Start again',
+    you: 'You', agent: 'Your agent', kiran: 'Kiran', kAgent: "Kiran's agent",
+    m1: 'We paid ₹30,000 on 3 December. Here is the bank reference.', m2: 'Found it. That leaves ₹18,000.',
+    m3: 'Hi Kiran, one box arrived damaged. I have added a photo.', m4: 'Sorry about that. I have approved ₹3,000 off.', m5: 'Approved. We will pay ₹15,000.',
+    p1: 'Can we pay this next week instead?', p2: 'I can ask Kiran. Do you want me to offer Friday?', orig: '', back: ''
+  },
+  hi: {
+    title: 'किरण ट्रेडर्स से बिल 101', total: 'कुल बिल', paid: 'आपने दिया', unpaid: 'उनके हिसाब से बाकी',
+    open: 'बिल खोलें', noapp: 'कोई ऐप नहीं चाहिए। हम आपका फ़ोन नंबर एक कोड से जाँचेंगे।',
+    room: 'किरण ट्रेडर्स, बिल 101', everyone: 'सबके साथ', mine: 'सिर्फ़ मेरा एजेंट', send: 'भेजें', hintAll: 'किरण को लिखें', hintMine: 'अपने एजेंट से पूछें',
+    askT: '₹15,000 देने पर सहमत हैं?', askS: 'किरण ने ₹3,000 कम करना मंज़ूर किया है।', askB: '₹15,000 मंज़ूर करें',
+    payT: 'दोनों पक्ष सहमत हैं', payS: 'UPI, कार्ड या बैंक ट्रांसफ़र से भुगतान करें।', payB: 'Razorpay से ₹15,000 दें',
+    done: 'बिल 101 का हिसाब पूरा हुआ', d1: '3 दिसंबर को दिया', d2: 'टूटा हुआ डिब्बा', off: '₹3,000 कम', d3: 'आज दिया', d4: 'बाकी',
+    same: 'किरण ट्रेडर्स के पास भी यही हिसाब है, इसलिए इस बिल के लिए अब किसी को फ़ोन करने की ज़रूरत नहीं।', again: 'फिर से शुरू करें',
+    you: 'आप', agent: 'आपका एजेंट', kiran: 'किरण', kAgent: 'किरण का एजेंट',
+    m1: 'हमने 3 दिसंबर को ₹30,000 दिए थे। यह रहा बैंक रेफ़रेंस।', m2: 'मिल गया। अब ₹18,000 बाकी हैं।',
+    m3: 'नमस्ते किरण, एक डिब्बा टूटा हुआ मिला। मैंने फ़ोटो जोड़ दी है।', m4: 'इसके लिए माफ़ कीजिए। मैंने ₹3,000 कम करना मंज़ूर कर दिया है।', m5: 'मंज़ूर है। हम ₹15,000 देंगे।',
+    p1: 'क्या हम यह अगले हफ़्ते दे सकते हैं?', p2: 'मैं किरण से पूछ सकता हूँ। क्या शुक्रवार का प्रस्ताव दूँ?', orig: 'अंग्रेज़ी से अनुवाद। मूल देखें', back: 'अनुवाद देखें'
+  },
+  te: {
+    title: 'కిరణ్ ట్రేడర్స్ నుండి బిల్లు 101', total: 'మొత్తం బిల్లు', paid: 'మీరు చెల్లించింది', unpaid: 'వారి లెక్కలో బాకీ',
+    open: 'బిల్లు తెరవండి', noapp: 'యాప్ అవసరం లేదు. ఒక కోడ్‌తో మీ ఫోన్ నంబర్‌ను నిర్ధారిస్తాం.',
+    room: 'కిరణ్ ట్రేడర్స్, బిల్లు 101', everyone: 'అందరితో', mine: 'నా ఏజెంట్‌తో', send: 'పంపండి', hintAll: 'కిరణ్‌కు రాయండి', hintMine: 'మీ ఏజెంట్‌ను అడగండి',
+    askT: '₹15,000 చెల్లించడానికి అంగీకరిస్తారా?', askS: 'కిరణ్ ₹3,000 తగ్గింపును ఆమోదించారు.', askB: '₹15,000 ఆమోదించండి',
+    payT: 'ఇద్దరూ అంగీకరించారు', payS: 'UPI, కార్డ్ లేదా బ్యాంక్ ద్వారా చెల్లించండి.', payB: 'Razorpay తో ₹15,000 చెల్లించండి',
+    done: 'బిల్లు 101 పూర్తయింది', d1: 'డిసెంబర్ 3న చెల్లించారు', d2: 'పాడైన పెట్టె', off: '₹3,000 తగ్గింపు', d3: 'ఈరోజు చెల్లించారు', d4: 'ఇంకా బాకీ',
+    same: 'కిరణ్ ట్రేడర్స్ దగ్గర కూడా ఇదే లెక్క ఉంది. ఈ బిల్లు గురించి ఇక ఎవరూ ఫోన్ చేయాల్సిన అవసరం లేదు.', again: 'మళ్లీ మొదలుపెట్టండి',
+    you: 'మీరు', agent: 'మీ ఏజెంట్', kiran: 'కిరణ్', kAgent: 'కిరణ్ ఏజెంట్',
+    m1: 'మేము డిసెంబర్ 3న ₹30,000 చెల్లించాం. ఇదిగో బ్యాంక్ రిఫరెన్స్.', m2: 'దొరికింది. ఇంకా ₹18,000 బాకీ ఉంది.',
+    m3: 'నమస్తే కిరణ్, ఒక పెట్టె పాడైపోయి వచ్చింది. ఫోటో జోడించాను.', m4: 'అందుకు క్షమించండి. ₹3,000 తగ్గింపును ఆమోదించాను.', m5: 'ఆమోదించాను. మేము ₹15,000 చెల్లిస్తాం.',
+    p1: 'దీన్ని వచ్చే వారం చెల్లించవచ్చా?', p2: 'నేను కిరణ్‌ను అడగగలను. శుక్రవారం అని చెప్పమంటారా?', orig: 'ఇంగ్లీష్ నుండి అనువాదం. అసలు చూడండి', back: 'అనువాదం చూడండి'
+  }
+};
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { step: null, lang: null, mine: false, original: false, draft: '', sentAll: [], sentMine: [] }; }
+  renderVals() {
+    const n = this.state.step ?? Number(this.props.start ?? 0);
+    const lang = this.state.lang ?? this.props.language ?? 'en';
+    const t = WORDS[lang] || WORDS.en;
+    const { mine, original, draft } = this.state;
+    const us = (who, text) => ({ who, text, side: 'flex-end', align: 'right', bg: '#2B3A8C', ink: '#FFFFFF', shape: '14px 14px 2px 14px', translated: false });
+    const them = (who, text, translated) => ({ who, text, side: 'flex-start', align: 'left', bg: '#FBEFF0', ink: '#5A101A', shape: '14px 14px 14px 2px', translated: !!translated });
+    const all = [us(t.agent, t.m1), them(t.kAgent, t.m2), us(t.you, t.m3), them(t.kiran, original ? WORDS.en.m4 : t.m4, lang !== 'en')];
+    if (n === 2) all.push(us(t.you, t.m5));
+    const priv = [us(t.you, t.p1), them(t.agent, t.p2)];
+    this.state.sentAll.forEach((x) => all.push(us(t.you, x)));
+    this.state.sentMine.forEach((x) => priv.push(us(t.you, x)));
+    const go = (step) => () => this.setState(step === 0 ? { step, mine: false, original: false, draft: '', sentAll: [], sentMine: [] } : { step, mine: false });
+    const choose = (id) => this.setState({ lang: id, original: false });
+    const send = () => {
+      const x = draft.trim();
+      if (!x) return;
+      const list = mine ? 'sentMine' : 'sentAll';
+      this.setState({ draft: '', [list]: [...this.state[list], x] });
+    };
+    return {
+      t, lang, draft, send,
+      langs: [['en', 'English'], ['hi', 'हिन्दी'], ['te', 'తెలుగు']].map(([id, name]) => ({
+        id, name, on: id === lang, bg: id === lang ? '#FFFFFF' : 'transparent', ink: id === lang ? '#A61E2D' : '#FFFFFF', pick: () => choose(id)
+      })),
+      setLang: (e) => choose(e.target.value),
+      landing: n === 0, room: n === 1 || n === 2, done: n === 3,
+      stepTitle: n === 2 ? t.payT : t.askT, stepText: n === 2 ? t.payS : t.askS, stepButton: n === 2 ? t.payB : t.askB, next: go(n === 2 ? 3 : 2),
+      msgs: mine ? priv : all, isAll: !mine, isMine: mine,
+      flip: () => this.setState({ original: !original }), flipText: original ? t.back : t.orig,
+      allBg: mine ? 'transparent' : '#FFFFFF', allInk: mine ? '#5E4A4D' : '#241A1C',
+      mineBg: mine ? '#FFFFFF' : 'transparent', mineInk: mine ? '#241A1C' : '#5E4A4D',
+      hint: mine ? t.hintMine : t.hintAll,
+      type: (e) => this.setState({ draft: e.target.value }), key: (e) => { if (e.key === 'Enter') send(); },
+      showAll: () => this.setState({ mine: false, draft: '' }), showMine: () => this.setState({ mine: true, draft: '' }),
+      open: go(1), again: go(0)
+    };
+  }
+}
+</script>
+</body>
+</html>
