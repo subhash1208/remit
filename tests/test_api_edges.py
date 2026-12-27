@@ -155,7 +155,7 @@ def test_stream_ends_quietly_when_the_database_locks(world, lock, monkeypatch, c
 
     assert ran
     assert events(response) == []
-    assert response.text == ""
+    assert response.text == ": open\n\n"
     assert time.monotonic() - started < 3
     assert caplog.messages == ["stream ended: the database is unavailable"]
 
@@ -171,8 +171,23 @@ def test_quiet_stream_sends_only_comment_lines(world, monkeypatch):
     response = buyer.get(STREAM)
 
     lines = [line for line in response.text.splitlines() if line]
-    assert lines
+    assert ": ping" in lines  # the opening comment alone must not satisfy this
     assert all(line.startswith(":") for line in lines)
+
+
+@pytest.mark.parametrize("ping_seconds", [0.1, 15], ids=["pinging", "no ping due"])
+def test_quiet_stream_opens_with_one_comment_line_before_any_keep_alive(
+    world, monkeypatch, ping_seconds
+):
+    monkeypatch.setattr(fastapi.routing, "_PING_INTERVAL", ping_seconds)
+    buyer = world.sign_in("meera", world.app(stream_seconds=0.5))
+
+    response = buyer.get(STREAM)
+
+    pings = response.text.count(": ping\n\n")
+    assert response.text == ": open\n\n" + ": ping\n\n" * pings
+    assert (pings > 0) == (ping_seconds < 0.5)
+    assert events(response) == []
 
 
 # The error shape

@@ -16,7 +16,7 @@ from typing import Annotated
 from fastapi import Depends, FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
-from fastapi.sse import EventSourceResponse
+from fastapi.sse import EventSourceResponse, ServerSentEvent
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.datastructures import Headers, MutableHeaders
@@ -350,8 +350,10 @@ def create_app(services: Services, *, origin: str, stream_seconds: float = 300) 
         bill_id: str,
         request: Request,
         seen: Annotated[tuple[int, int, int], Depends(first_seqs)],
-    ) -> AsyncIterator[dict[str, bool]]:
+    ) -> AsyncIterator[dict[str, bool] | ServerSentEvent]:
         session = request.cookies[_COOKIE]
+        # Firefox fires `open` only once something arrives (Mozilla bug 780396).
+        yield ServerSentEvent(comment="open")
         deadline = time.monotonic() + stream_seconds
         while (left := deadline - time.monotonic()) > 0:
             await asyncio.sleep(min(_STREAM_TICK_SECONDS, left))

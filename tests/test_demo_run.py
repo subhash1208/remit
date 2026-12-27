@@ -221,6 +221,8 @@ def test_main_serves_and_stops_with_a_stream_open(tmp_path, stop):
 
         with client.stream("GET", f"/api/bills/{BILL}/stream") as stream:
             assert stream.status_code == 200
+            lines = stream.iter_lines()  # kept: dropping the iterator would close the stream
+            assert next(lines) == ": open"  # arrives well inside the client's 5 s timeout
             running.process.send_signal(stop)
             returned = running.process.wait(timeout=8)
 
