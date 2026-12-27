@@ -33,8 +33,9 @@ def test_double_press_sends_one_approval(stage):
     box = button.bounding_box()
     centre = (box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
 
-    page.mouse.click(*centre)
-    page.mouse.click(*centre)
+    with page.expect_request("**/approve"):
+        page.mouse.click(*centre)
+        page.mouse.click(*centre)
     expect(button).to_have_attribute("aria-disabled", "true")
     button.press("Enter")
     assert len(held) == 1

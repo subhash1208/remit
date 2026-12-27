@@ -174,6 +174,7 @@ class Stage:
         return self.demo.services.agreements.current(SELLER_101)
 
     def step_until(self, done, most=30):
+        """Step until `done`, which must ask the server, not the screen; let presses land first."""
         for _ in range(most):
             if done():
                 return

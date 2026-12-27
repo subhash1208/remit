@@ -21,6 +21,7 @@ def signed_out(stage):
     stage.join("meera", page=page)
     stage.demo.services.agreements.approve(SELLER_101, stage.offer().id)
     page.locator('[data-focus="approve"]').click()
+    expect(page.locator('[data-focus="approve"]')).to_have_count(0)
     stage.step_until(lambda: stage.demo.razorpay.link_count == 1)
     expect(page.locator('[data-focus="pay"]')).to_be_visible()
     page.locator('[data-focus="tab-mine"]').click()

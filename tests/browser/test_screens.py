@@ -5,6 +5,7 @@ from playwright.sync_api import expect
 
 from browser.stage import words
 from remit.agreement import Member, Role, Side, Terms
+from remit.case import CaseState
 from remit.erp import Principal
 from remit.errors import Fault
 from remit.money import Money
@@ -67,7 +68,8 @@ def test_nothing_to_pay_is_recorded_and_closed_without_a_payment_link(stage):
     for page in (meera, kiran):
         page.locator('[data-focus="approve"]').click()
         expect(page.locator('[data-focus="approve"]')).to_have_count(0)
-    stage.step_until(lambda: kiran.locator('[data-focus="close"]').count() == 1)
+    settlement = stage.demo.services.settlement
+    stage.step_until(lambda: settlement.view(SELLER_101).state is CaseState.PAID_PENDING_POSTING)
 
     expect(kiran.locator(".next h2")).to_have_text(words("en", "w_nothing_due"))
     expect(kiran.locator('[data-focus="close"]')).to_have_text(
