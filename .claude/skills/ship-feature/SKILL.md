@@ -27,7 +27,7 @@ Execute in order, without pausing between stages:
 6. **Propose the commit, do not make it** — nothing in this pipeline commits, pushes or creates a branch unless the user asks for that action in the current request. The final stage is a proposal:
 
    - **The file list.** Paste the explicit list of paths, taken from the implementer's and scribe's own reports rather than re-derived. A path in `git status` that is not on that list is a finding to report, not a file to include. Never `git add -A`; this tree routinely carries unrelated modified files.
-   - **The branch.** Read it with `git rev-parse --abbrev-ref HEAD`. If it is `main`, say so: all work goes on a feature branch the user names or approves, and nothing is committed to `main` directly. Propose a branch name, but do not create it.
+   - **The branch.** Read it with `git rev-parse --abbrev-ref HEAD`. If it is `main`, say so: all work goes on `develop`, and nothing is committed to `main` directly. Do not create a branch.
    - **The message.** A Conventional Commits message, `type(scope): description`, with the trailer from `commit-and-pr.instructions.md`.
    - **The gate results**, verbatim, and that secret scanning is not configured yet, so the reviewer checked the diff for secrets by reading it.
 

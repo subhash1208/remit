@@ -98,7 +98,7 @@ THE GIT RULES STILL BIND — restated here because committing is now YOUR respon
 something you can assume a subagent is enforcing on your behalf:
 - Commit ONLY on explicit user approval. Never commit unprompted.
 - NEVER `git add .` or `git add -A` — stage explicit paths only.
-- Never push to main/master/develop. Feature branch only.
+- Never push to main/master. Work goes to develop, pushed only when Boss allows it. No feature branches (see `.claude/rules/git.md`).
 - Verify the branch and `git status` BEFORE staging. If the working tree contains unexpected
   files, STOP and report rather than guessing what belongs in the commit.
 

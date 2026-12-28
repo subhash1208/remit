@@ -23,7 +23,7 @@ Run the bounded review loop on the current changes. Execute the procedure below 
 2. On `VERDICT: GREEN` — delegate to `memory-updater` with a summary of what changed and what was learned, if the work produced a durable fact. Then **propose the commit and stop**. Do not commit and do not create a branch. Both need the user's explicit request in the current message (`git-safety.instructions.md`).
 
    Report the proposal:
-   - the current branch, from `git rev-parse --abbrev-ref HEAD`. If it is `main`, say so: the user picks a feature branch, and nothing is committed to `main` directly;
+   - the current branch, from `git rev-parse --abbrev-ref HEAD`. If it is `main`, say so: the work goes on `develop`, and nothing is committed to `main` directly;
    - the exact file list, the step-0 paths and nothing else. Name each file; never `git add -A`;
    - a Conventional Commits message in the form `type(scope): description`, with the trailer from `commit-and-pr.instructions.md`;
    - the gate results, verbatim, and that secret scanning is not configured yet, so the reviewer checked the diff for secrets by reading it.

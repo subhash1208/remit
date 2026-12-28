@@ -11,7 +11,7 @@ inclusion: always
 
 1. **Never run `git commit` without the user saying to commit.** Propose the commit message and list the files to stage. Wait for approval.
 2. **Never run `git push` without the user saying to push.** Confirm the branch and remote first.
-3. **Never commit to `main` directly.** All work goes on feature branches.
+3. **Never commit or push to `main` directly.** All work goes on `develop`. Do not create feature branches unless the user asks for one.
 4. **Never use `git push --force`, `git reset --hard`, `git clean -f`, or `git branch -D`** without explicit permission and an explanation of what will be lost.
 5. **Never run `git add .` or `git add -A`.** Stage specific files by name.
 6. **Never amend a pushed commit** without permission. Prefer a new commit.

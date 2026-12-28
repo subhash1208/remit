@@ -29,9 +29,7 @@ is moving, before making any edit.
      inline it during the copy).
 3. **Update the deployment environment config** with correct environment URLs for the target agent.
    Never point a non-production config at a production URL.
-7. Only after the checks above pass, open the PR into the target agent following the repo's normal branch
-   flow (`feature/<description>`, cut from the deployment base, PR into deployment
-   base then `master`). Never push directly to `main`/`master`.
+7. Only after the checks above pass, and only when the owner asks, open a PR from `develop` into `main`. No feature branches (see `.claude/rules/git.md`). Never push directly to `main`.
 
 ## Naming Reminder
 

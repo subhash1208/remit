@@ -4,13 +4,12 @@ Thanks for helping. Read `AGENTS.md` first; it holds the hard rules (integer pai
 
 ## Branching
 
-Three branches only:
+No feature branches. All work goes on `develop`, and `main` changes only by pull request from `develop`.
 
-- `feat/bill-rooms`: the one development branch. All work happens here.
-- `develop`: staging. Finished, checked work arrives by pull request from the development branch.
-- `main`: the default branch. It changes only by pull request from `develop`.
+- `develop`: the working branch. Checked work is committed and pushed here.
+- `main`: the default branch. It changes only by pull request from `develop`, after every check passes and the owner approves.
 
-Never push to `develop` or `main` directly. Other branches are created only when the user asks for one (see the git-safety rule in `.claude/rules/git-safety.md`).
+Never push to `main` directly. Do not create other branches unless the owner asks for one. The git rules are in `.claude/rules/git.md`.
 
 ## Commit messages
 
@@ -35,7 +34,7 @@ docs(spec): clarify approval budget for payment links
 ## Pull request flow
 
 1. Open an issue or confirm the work is planned in `docs/superpowers/specs/`.
-2. Make the change on a branch. Keep it to one concern.
+2. Make the change on `develop`. Keep it to one concern.
 3. Run the gates locally and paste the verbatim output into the PR:
    ```
    just check
