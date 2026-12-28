@@ -28,12 +28,12 @@ Data is kept in a temporary folder and removed when the demo stops. Restart it t
 
 Remit was planned the AI-DLC way (AI-Driven Development Life Cycle, a method published by AWS): design, plan, build and test in stages, each leaving a written record. The approved design and plans are in [`docs/superpowers/`](docs/superpowers/).
 
-It was built with Legion, the author's own plugin for Claude Code. Legion's stages are adapted from AWS's AI-DLC. The author built Legion, not AI-DLC.
+It was built with Solis, the author's own plugin for Claude Code (it was called Legion when this was built). Solis's stages are adapted from AWS's AI-DLC. The author built Solis, not AI-DLC.
 
-- Piece 1 (two-owner agreement): this repo's own implementer, tester and reviewer agents, with Legion's safety checks running.
-- Piece 2 (room service): started with the repo's agents; finished, reviewed and fixed with Legion's agents.
-- Piece 3 (web app): one full Legion run. Of 31 stages, 11 were done and 20 skipped with a written reason, mostly because the approved design and plan already answered them, or because nothing was being deployed.
+- Piece 1 (two-owner agreement): this repo's own implementer, tester and reviewer agents, with Solis's safety checks running.
+- Piece 2 (room service): started with the repo's agents; finished, reviewed and fixed with Solis's agents.
+- Piece 3 (web app): one full Solis run. Of 31 stages, 11 were done and 20 skipped with a written reason, mostly because the approved design and plan already answered them, or because nothing was being deployed.
 
 For every piece, one agent wrote the tests first, another wrote the code, and a third reviewed it independently.
 
-The record of the piece 3 run is in `.legion/`. Good places to start: the [requirements](.legion/inception/requirements-analysis/requirements.md), the [decision log](.legion/ideation/approval-handoff/decision-log.md) and the [build and test results](.legion/construction/build-and-test/build-test-results.md).
+The record of the piece 3 run is in `.solis/`. Good places to start: the [requirements](.solis/inception/requirements-analysis/requirements.md), the [decision log](.solis/ideation/approval-handoff/decision-log.md) and the [build and test results](.solis/construction/build-and-test/build-test-results.md).

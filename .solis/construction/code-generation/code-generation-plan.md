@@ -7,7 +7,7 @@
 - Tests: every test named in the approved plan, plus one per settled gap; unit, property, HTTP and page checks
 - Adds: 2 data elements (`BillSides.reason`, the settlement steps table); see Assumptions
 
-Rules and interfaces: `docs/superpowers/plans/2026-12-22-03-web-app.md` and `.legion/inception/requirements-analysis/requirements.md`.
+Rules and interfaces: `docs/superpowers/plans/2026-12-22-03-web-app.md` and `.solis/inception/requirements-analysis/requirements.md`.
 
 ## Testing Contract
 
